@@ -11,6 +11,7 @@ part 'ds_date_input_catalog.dart';
 part 'ds_date_range_input_catalog.dart';
 part 'ds_dropdown_button_catalog.dart';
 part 'ds_email_input_catalog.dart';
+part 'ds_feedback_catalog.dart';
 part 'ds_form_actions_catalog.dart';
 part 'ds_form_stepper_catalog.dart';
 part 'ds_number_input_catalog.dart';
@@ -130,6 +131,7 @@ final List<DsWidgetCatalogEntry> dsWidgetCatalog = <DsWidgetCatalogEntry>[
   _timeInputEntry,
   _formStepperEntry,
   _formActionsEntry,
+  ..._feedbackEntries,
   DsWidgetCatalogEntry(
     anatomy: _anatomy(
       'ds.widget.text_responsive',
