@@ -105,10 +105,11 @@ class PageScaffoldShell extends StatelessWidget {
                         responsive: responsive,
                         content: page ?? const SizedBox.shrink(),
                       ),
-                      MySnackBarWidget.fromStringStream(
-                        responsive: responsive,
-                        toastStream: app.notifications.textStream,
-                      ),
+                      if (!ErrorNotificationHost.visibleOf(context))
+                        MySnackBarWidget.fromStringStream(
+                          responsive: responsive,
+                          toastStream: app.notifications.textStream,
+                        ),
                     ],
                   ),
                 );
