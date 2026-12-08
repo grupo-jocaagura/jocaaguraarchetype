@@ -40,6 +40,9 @@ import 'package:flutter/widgets.dart';
 | `DsTimeInputWidget` | Hora del día localizada con selección y validación controladas | [Fuente](../lib/ui/widgets/forms/ds_time_input_widget.dart) · [Ficha](#ds.widget.time_input) | `ds.widget.time_input` |
 | `DsFormStepperWidget` | Formulario lineal con paso activo y validación controlados | [Fuente](../lib/ui/widgets/forms/ds_form_stepper_widget.dart) · [Ficha](#ds.widget.form_stepper) | `ds.widget.form_stepper` |
 | `DsFormActionsWidget` | Acciones adaptables de formulario con estados independientes | [Fuente](../lib/ui/widgets/forms/ds_form_actions_widget.dart) · [Ficha](#ds.widget.form_actions) | `ds.widget.form_actions` |
+| `DsDialogWidget` | Reconocimiento o decisión con resultado tipado | [Fuente](../lib/ui/widgets/ds_dialog_widget.dart) · [Ficha](#ds.widget.dialog) | `ds.widget.dialog` |
+| `DsBannerWidget` | Aviso persistente dentro de la página con acción y cierre independientes | [Fuente](../lib/ui/widgets/ds_banner_widget.dart) · [Ficha](#ds.widget.banner) | `ds.widget.banner` |
+| `MySnackBarWidget` | Aviso temporal controlado por un flujo de mensajes | [Fuente](../lib/ui/widgets/my_snack_bar_widget.dart) · [Ficha](#ds.widget.snack_bar) | `ds.widget.snack_bar` |
 | `DsLayeredSurfaceWidget` | Superficie: `DsLayeredSurfaceWidget(gradientColors: [Colors.blue, Colors.purple], child: Text('Contenido'))` | [Fuente](../lib/ui/widgets/ds_layered_surface_widget.dart) | `ds.widget.layered_surface` |
 | `DsInteractiveBuilder` | Variantes: `DsInteractiveBuilder(state: state, enabledBuilder: (context, state) => Text('Activo'))` | [Fuente](../lib/ui/widgets/ds_interactive_widget.dart) | `ds.widget.interactive_builder` |
 | `TextResponsiveWidget` | Ajuste de texto: `TextResponsiveWidget(child: Text('Título', maxLines: 1))` | [API](https://pub.dev/documentation/text_responsive/1.3.0/text_responsive/TextResponsiveWidget-class.html) | `ds.widget.text_responsive` |
@@ -800,6 +803,113 @@ llena el ancho disponible. Si ambas están ocultas, el grupo se contrae. Dale
 al menos 48 píxeles lógicos de ancho y espacio para crecer en altura. La ficha
 de **Forms** permite comprobar la carga independiente, la visibilidad,
 la habilitación y el texto al 200 % en ambos temas.
+
+## Feedback
+
+Usa un toast para un mensaje breve que pueda desaparecer, un banner para una
+condición que siga vigente mientras se trabaja y un diálogo cuando haga falta
+una respuesta. El tono del mensaje y el de cada acción son independientes del
+contrato de cierre. La galería incluye las tres fichas en **Feedback**.
+
+<a id="ds.widget.dialog"></a>
+### Diálogo con resultado tipado
+
+`showDsDialog<T>()` presenta un modal local. Elige un tipo no nulo para las
+opciones. El resultado `null` indica que la presentación terminó sin elección.
+En una [política de retroceso](user_back_navigation.md), devuelve la autorización
+al router para que este gestione la navegación.
+
+```dart
+enum EditChoice { cancel, leave }
+
+Future<bool> confirmLeave(BuildContext context) async {
+  final EditChoice? choice = await showDsDialog<EditChoice>(
+    context: context,
+    spec: DsDialogSpec<EditChoice>.decision(
+      title: 'Cambios sin guardar',
+      message: 'Si sales, perderás los cambios realizados.',
+      icon: Icons.warning_amber,
+      intent: ModelInteractiveSemantic.warning,
+      primary: const DsDialogAction<EditChoice>(
+        label: 'Salir',
+        value: EditChoice.leave,
+        intent: ModelInteractiveSemantic.danger,
+      ),
+      secondary: const DsDialogAction<EditChoice>(
+        label: 'Cancelar',
+        value: EditChoice.cancel,
+      ),
+      backBehavior: DsDialogBackBehavior.secondary,
+    ),
+  );
+  return choice == EditChoice.leave;
+}
+```
+
+| Variante | Acciones | Escape o Atrás recibido por el modal |
+| --- | --- | --- |
+| `.acknowledgement` | `acknowledgement` conserva el flujo. La `action` opcional pasa a ser primaria. | Devuelve el reconocimiento, por ejemplo «Continuar» en vez de «Ir a pagar». |
+| `.decision` | `primary` obligatoria y `secondary` opcional. Una sesión caducada puede ofrecer solo «Iniciar sesión». | Bloqueado por defecto. Con `DsDialogBackBehavior.secondary` devuelve la cancelación segura. |
+
+Proporciona título y etiquetas no vacíos y valores distintos. El diálogo
+ignora toques exteriores y permanece abierto hasta que se resuelve. Enfoca el
+reconocimiento o la cancelación y, en una decisión obligatoria, el contenido.
+Ejecuta el trabajo asíncrono tras recibir el resultado. La aplicación mantiene
+el control de la sesión y del retroceso que procesa directamente su router.
+En `JocaaguraApp`, instala una política de retroceso para que el router
+consulte primero el `PopScope` del modal. Sin política se conserva el
+comportamiento de navegación de 5.3.0.
+
+Cada llamada a `showDsDialog` abre su propia ruta y acepta una sola elección.
+El consumidor evita aperturas simultáneas. Un cierre externo devuelve `null`,
+incluso si otro componente pasa un valor a `Navigator.pop`.
+
+El encabezado de un mensaje `danger` usa `errorContainer` y `onErrorContainer`.
+Los mensajes `warning` y `danger` incluyen un icono predeterminado que puedes
+sustituir. Explica la consecuencia en el texto. Solo una acción primaria
+marcada como `danger` usa el fondo sólido `error` y el texto `onError`.
+Por ejemplo, «Eliminar borrador» es destructiva y «Iniciar sesión» conserva
+el color primario aunque el mensaje de sesión caducada sea `danger`.
+
+Para un presentador propio, monta `DsDialogWidget<T>(spec: spec, onSelected: select)`
+con ancho acotado. El presentador debe aislar el fondo, gestionar foco y cierre,
+resolver el retroceso según `spec.backAction` y aceptar solo la primera elección.
+
+<a id="ds.widget.banner"></a>
+### Banner persistente
+
+```dart
+DsBannerWidget(
+  title: 'Sin conexión',
+  message: 'Puedes seguir editando.',
+  icon: Icons.cloud_off,
+  intent: ModelInteractiveSemantic.warning,
+  actionLabel: 'Reintentar',
+  onAction: retry,
+  actionState: ModelInteractiveState(isLoading: reconnecting),
+  loadingSemanticLabel: 'Reconectando',
+  onDismiss: hideBanner,
+  dismissSemanticLabel: 'Cerrar aviso',
+)
+```
+
+Monta el banner en el contenido de la página y deja espacio para que crezca.
+La región activa anuncia el mensaje sin mover el foco. Omite juntos
+`actionLabel` y `onAction` si solo necesitas informar. El estado de la acción
+controla los reintentos. El cierre sigue disponible durante la carga si hay
+`onDismiss`. Proporciona una descripción localizada y no vacía en
+`loadingSemanticLabel` cuando la acción visible esté cargando. Si falla el
+reintento, explica cómo recuperarse en el mensaje. El consumidor decide
+cuándo retirar el banner.
+
+<a id="ds.widget.snack_bar"></a>
+### Toast temporal
+
+Usa `MySnackBarWidget(responsive: responsive, snacks: snacks.stream)` dentro de
+un `Stack`. Emite `AppSnack.success('Guardado')` o `AppSnack.warning('Sin conexión')`
+para conservar el tono. El propietario del flujo controla el tiempo y emite
+`null` para ocultarlo. `fromStringStream` convierte el texto a `AppSnack.info`.
+Reserva los mensajes largos para el banner o el diálogo.
 
 <a id="ds.widget.text_responsive"></a>
 <a id="ds.widget.paragraph_text"></a>

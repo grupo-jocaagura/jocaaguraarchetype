@@ -1,10 +1,34 @@
 # Changelog
-<!-- master-sync: 5bd021b7a4eadf578e03acff7c75d0fcf2174041 -->
+<!-- master-sync: 4781db1957f4743990bf7819936733f3c8229734 -->
 
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [5.4.0] - 2026-12-08
+
+### Added
+
+- Opt into typed, application-wide `ErrorItem` notifications with
+  `ErrorNotificationConfig` and `BlocUserNotifications.showError` (#205).
+  Choose diagnostics, temporary toasts, persistent banners or typed DS dialogs.
+- Coordinate scoped cancellation, bounded priorities, deduplication, recovery
+  callbacks and user back navigation while preserving the classic toast API.
+- Exercise notification scenarios in `example/lib/notifications_example.dart`.
+
+## [5.3.1] - 2026-12-07
+
+### Added
+
+- Add typed acknowledgement and decision dialogs with `DsDialogWidget`,
+  `DsDialogSpec`, `DsDialogAction`, `DsDialogBackBehavior` and `showDsDialog`.
+  Separate danger headers from destructive actions, focus the safe choice
+  explicitly and return no choice on external dismissal.
+- Support optional focus nodes on DS action buttons and form actions.
+- Add `DsBannerWidget` for persistent, non-modal messages with a controlled
+  action and independent dismissal. Document both components and the existing
+  toast in the Feedback gallery.
 
 ## [5.3.0] - 2026-11-20
 

@@ -37,6 +37,7 @@ class JocaaguraApp extends StatelessWidget {
     this.initialLocation = '/home',
     this.seedInitialFromPageManager = false,
     this.splashOverlayBuilder,
+    this.errorNotifications,
     this.userBackNavigationPolicy,
     super.key,
   });
@@ -45,6 +46,7 @@ class JocaaguraApp extends StatelessWidget {
     required PageRegistry registry,
     required bool projectorMode,
     Key? key,
+    ErrorNotificationConfig? errorNotifications,
     UserBackNavigationPolicy? userBackNavigationPolicy,
     String initialLocation = '/home',
     List<OnboardingStep> onboardingSteps = const <OnboardingStep>[],
@@ -65,6 +67,7 @@ class JocaaguraApp extends StatelessWidget {
       ownsManager: true,
       seedInitialFromPageManager: seedInitialFromPageManager,
       splashOverlayBuilder: splashOverlayBuilder,
+      errorNotifications: errorNotifications,
       userBackNavigationPolicy: userBackNavigationPolicy,
     );
   }
@@ -78,6 +81,9 @@ class JocaaguraApp extends StatelessWidget {
   /// Optional application-owned policy for user back requests. Null preserves
   /// legacy navigation. Programmatic PageManager resets/replacements bypass it.
   final UserBackNavigationPolicy? userBackNavigationPolicy;
+
+  /// Opt into typed notifications. Omit to preserve the legacy shell.
+  final ErrorNotificationConfig? errorNotifications;
 
   /// If true, the initial URL is seeded from PageManager.top (if any).
   /// Keeps initial stack ownership on first Router sync.
@@ -98,6 +104,7 @@ class JocaaguraApp extends StatelessWidget {
         ownsManager: ownsManager,
         seedInitialFromPageManager: seedInitialFromPageManager,
         splashOverlayBuilder: splashOverlayBuilder,
+        errorNotifications: errorNotifications,
         userBackNavigationPolicy: userBackNavigationPolicy,
       ),
     );

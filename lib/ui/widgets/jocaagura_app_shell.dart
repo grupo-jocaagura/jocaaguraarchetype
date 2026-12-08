@@ -9,6 +9,7 @@ class JocaaguraAppShell extends StatefulWidget {
     required this.seedInitialFromPageManager,
     required this.splashOverlayBuilder,
     this.controller, // ✅ nuevo (para tests)
+    this.errorNotifications,
     this.userBackNavigationPolicy,
     super.key,
   });
@@ -26,6 +27,7 @@ class JocaaguraAppShell extends StatefulWidget {
   /// Optional application decision before user back navigation leaves a page.
   /// Keep it installed and change its return value to preserve route state.
   final UserBackNavigationPolicy? userBackNavigationPolicy;
+  final ErrorNotificationConfig? errorNotifications;
 
   @override
   State<JocaaguraAppShell> createState() => _JocaaguraAppShellState();
@@ -38,6 +40,10 @@ class _JocaaguraAppShellState extends State<JocaaguraAppShell>
   late final UserBackRouteInformationProvider _routeInfoProvider;
 
   late JocaaguraAppShellController _controller;
+  static bool _allowBack(UserBackNavigationRequest request) => true;
+  UserBackNavigationPolicy? get _policy =>
+      widget.userBackNavigationPolicy ??
+      (widget.errorNotifications == null ? null : _allowBack);
 
   @override
   void initState() {
@@ -52,7 +58,7 @@ class _JocaaguraAppShellState extends State<JocaaguraAppShell>
     _delegate = MyAppRouterDelegate(
       registry: widget.registry,
       pageManager: _controller.appManager.pageManager,
-      userBackNavigationPolicy: widget.userBackNavigationPolicy,
+      userBackNavigationPolicy: _policy,
     );
 
     final String seedPath = _controller.computeSeedPath(
@@ -62,7 +68,7 @@ class _JocaaguraAppShellState extends State<JocaaguraAppShell>
 
     _routeInfoProvider = UserBackRouteInformationProvider(
       initialRouteInformation: RouteInformation(uri: Uri.parse(seedPath)),
-      enabled: widget.userBackNavigationPolicy != null,
+      enabled: _policy != null,
     );
   }
 
@@ -75,8 +81,8 @@ class _JocaaguraAppShellState extends State<JocaaguraAppShell>
   void didUpdateWidget(covariant JocaaguraAppShell oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    _delegate.userBackNavigationPolicy = widget.userBackNavigationPolicy;
-    _routeInfoProvider.enabled = widget.userBackNavigationPolicy != null;
+    _delegate.userBackNavigationPolicy = _policy;
+    _routeInfoProvider.enabled = _policy != null;
 
     // Si el test inyecta controller y lo cambia, lo respetamos.
     if (!identical(oldWidget.controller, widget.controller) &&
@@ -126,6 +132,7 @@ class _JocaaguraAppShellState extends State<JocaaguraAppShell>
       routeInformationParser: _parser,
       routeInformationProvider: _routeInfoProvider,
       appManager: am,
+      errorNotifications: widget.errorNotifications,
     );
   }
 }

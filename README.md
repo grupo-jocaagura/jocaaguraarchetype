@@ -11,9 +11,9 @@ Arquetipo base para aplicaciones Flutter con enfoque de Clean Architecture, BLoC
 - Requiere **Flutter >=3.50.0** y **Dart >=3.14.0 <4.0.0**.
 - Dependencia oficial `jocaagura_domain: ^2.0.0` desde pub.dev, con
   `jocaagura_domain_core: ^1.3.0` de forma transitiva.
-- Versión **5.3.0**, que reúne la tipografía, los iconos y botones del DS, los
-  campos de formulario controlados con `ModelFieldState` y las acciones de
-  formulario y por pasos.
+- **5.4.0** incorpora [notificaciones transversales de ErrorItem](doc/error-notification-widgets.md)
+  con activación opcional. Prueba el [catálogo interactivo del example](example/README.md#notificaciones-transversales-540)
+  para comparar el canal clásico con toasts, banners y diálogos del DS.
 - Reexporta `text_responsive: ^1.3.0` e incluye una galería DS autocontenida
   para consultar anatomía y ejemplos en claro/oscuro.
 - [Guía de migración a 5.0.0](doc/migration-5.md).

@@ -1,5 +1,50 @@
 # jocaagura archetype
 
+## Notificaciones transversales 5.4.0
+
+Este es el consumidor oficial de referencia del [issue #205](https://github.com/grupo-jocaagura/jocaaguraarchetype/issues/205).
+Desde `example/` ejecuta el catálogo independiente. Los pagos, la sesión y la red
+son simulaciones locales. **Reiniciar** cancela los temporizadores del escenario
+y limpia ambos canales.
+
+```sh
+flutter pub get
+flutter analyze
+flutter test
+flutter run -d chrome -t lib/notifications_example.dart
+flutter build web --release -t lib/notifications_example.dart
+```
+
+| Sección | Recorrido de revisión |
+| --- | --- |
+| Severidades | Compara el diagnóstico del registro, el guardado, el enlace y la sesión caducada. Prueba el reintento del banner y la cancelación con Escape. |
+| Cola y prioridad | Deja abierto el enlace dos segundos. Resuelve el pago y comprueba que vuelve el enlace. Prueba A/A/B, las 16 plazas, la decisión pendiente y el límite de recuperación. |
+| Vigencia y sesión | Espera el vencimiento en pantalla y en cola. Invalida el contexto o cambia la sesión. El registro debe mostrar `stale` con el ámbito original y `accepted` sin él. |
+| Navegación y legado | Escribe en Detalle. Usa Atrás y Escape con la decisión abierta. Conserva el texto al reconocer el aviso. Deshabilita el sistema y compara `showError` con el toast clásico. |
+
+En [notifications_example.dart](lib/notifications_example.dart), `config` activa
+el host. `_policy` elige la presentación por código y `_recovery` incluye la
+salida para códigos desconocidos. `_late` captura el ámbito **antes** de iniciar
+la operación. `_send` registra la admisión. El catálogo no concede permisos ni
+reintenta pagos. La [guía de consumo](../doc/error-notification-widgets.md)
+incluye la migración gradual y la instalación en una raíz propia.
+
+### Certificación de la dependencia
+
+Antes de publicar, comprueba en `pubspec.lock` la versión 5.4.0 con origen
+`path` y ruta `..`. Guarda los resultados del análisis, pruebas, compilación
+y recorrido de Chrome junto con las versiones del SDK y el SHA probado.
+
+Después de la publicación oficial, copia los archivos versionados del mismo
+`example` a un directorio temporal fuera del repositorio. Para las pruebas
+de la galería copia también `doc/ds-widget-index.md` como dato de prueba en
+el directorio hermano `doc/`. No copies fuentes del paquete, archivos de
+resolución, compilaciones ni overrides. Sustituye la dependencia por
+`jocaaguraarchetype: 5.4.0` exacta y repite los comandos anteriores. Verifica
+en el lock la versión, `source: hosted` y el origen pub.dev, y en
+`.dart_tool/package_config.json` que el paquete procede de la caché hospedada.
+Registra el resultado por separado del ensayo local.
+
 ## Galería DS autocontenida
 
 Desde esta carpeta:
@@ -26,7 +71,7 @@ La app crea y libera su propio `BlocGallery`.
 
 Un proyecto transversal para desarrollo de las aplicaciones transversales
 
-Este ejemplo consume la integración de 5.2.3 por ruta local. Requiere Flutter
+Este ejemplo consume la integración de 5.4.0 por ruta local. Requiere Flutter
 >=3.50.0 y Dart >=3.14.0 <4.0.0, y usa `material_ui` en sus imports.
 Consulta la [guía de migración](../doc/migration-5.md) para la dependencia oficial
 domain 2.0.0 y las condiciones previas a la publicación.

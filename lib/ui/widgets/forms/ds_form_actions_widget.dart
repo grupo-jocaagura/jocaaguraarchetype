@@ -9,6 +9,7 @@ part of 'package:jocaaguraarchetype/jocaaguraarchetype.dart';
 ///
 /// The caller owns each action's state and responds to activation requests.
 /// Loading and visibility are independent for each action.
+/// The caller owns and disposes any supplied focus nodes.
 class DsFormActionsWidget extends StatelessWidget {
   const DsFormActionsWidget({
     required this.primaryLabel,
@@ -23,8 +24,13 @@ class DsFormActionsWidget extends StatelessWidget {
     ),
     this.primaryLoadingSemanticLabel = 'Loading',
     this.secondaryLoadingSemanticLabel = 'Loading',
+    this._primaryFocusNode,
+    this._secondaryFocusNode,
     super.key,
   });
+
+  final FocusNode? _primaryFocusNode;
+  final FocusNode? _secondaryFocusNode;
 
   /// Nonblank visible and accessible name of the primary action.
   final String primaryLabel;
@@ -55,6 +61,7 @@ class DsFormActionsWidget extends StatelessWidget {
     final List<_DsActionButton> actions = <_DsActionButton>[
       if (secondaryLabel != null && secondaryState.isVisible)
         DsSecondaryButtonWidget(
+          focusNode: _secondaryFocusNode,
           label: secondaryLabel!,
           onPressed: onSecondary ?? _noop,
           state: onSecondary == null
@@ -64,6 +71,7 @@ class DsFormActionsWidget extends StatelessWidget {
         ),
       if (primaryState.isVisible)
         DsPrimaryButtonWidget(
+          focusNode: _primaryFocusNode,
           label: primaryLabel,
           onPressed: onPrimary,
           state: primaryState,

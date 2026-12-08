@@ -15,6 +15,7 @@ class DsPrimaryButtonWidget extends _DsActionButton {
     ),
     super.loading,
     super.loadingSemanticLabel,
+    super.focusNode,
     super.key,
   }) : super(variant: DsSurfaceVariant.filled);
 }
@@ -34,6 +35,7 @@ class DsSecondaryButtonWidget extends _DsActionButton {
     ),
     super.loading,
     super.loadingSemanticLabel,
+    super.focusNode,
     super.key,
   }) : super(variant: DsSurfaceVariant.outlined);
 }
@@ -47,6 +49,7 @@ abstract class _DsActionButton extends StatelessWidget {
     this.icon,
     this.loading = const DsLoadingWidget(),
     this.loadingSemanticLabel = 'Loading',
+    this._focusNode,
     super.key,
   });
 
@@ -69,6 +72,7 @@ abstract class _DsActionButton extends StatelessWidget {
   final String loadingSemanticLabel;
 
   final DsSurfaceVariant _variant;
+  final FocusNode? _focusNode;
 
   double _widthForLabel(BuildContext context, ModelDsExtendedTokens tokens) {
     TextStyle style = DefaultTextStyle.of(context).style
@@ -169,6 +173,7 @@ abstract class _DsActionButton extends StatelessWidget {
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
+          focusNode: _focusNode,
           onTap: activate,
           canRequestFocus: state.canInteract,
           customBorder: shape,
