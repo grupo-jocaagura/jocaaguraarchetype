@@ -62,6 +62,13 @@ class MyAppRouterDelegate extends RouterDelegate<NavStackModel>
 
   UserBackNavigationPolicy? _userBackNavigationPolicy;
   Object? _pendingBack;
+  _ErrorQueue? _notifications;
+
+  void _invalidateBack() {
+    _pendingBack = null;
+    _routeRequest++;
+  }
+
   int _routeRequest = 0;
   final _UserBackRouteObserver _routeObserver = _UserBackRouteObserver();
 
@@ -114,6 +121,9 @@ class MyAppRouterDelegate extends RouterDelegate<NavStackModel>
     UserBackNavigationRequest request,
     VoidCallback onAllowed,
   ) async {
+    if (_notifications?.back() ?? false) {
+      return false;
+    }
     final UserBackNavigationPolicy? policy = _userBackNavigationPolicy;
     if (policy == null) {
       onAllowed();
@@ -163,6 +173,9 @@ class MyAppRouterDelegate extends RouterDelegate<NavStackModel>
     UserBackNavigationSource source = UserBackNavigationSource.system,
   }) async {
     if (_isDisposed) {
+      return true;
+    }
+    if (_notifications?.back() ?? false) {
       return true;
     }
     if (_userBackNavigationPolicy != null) {
@@ -420,6 +433,9 @@ class MyAppRouterDelegate extends RouterDelegate<NavStackModel>
   @override
   Future<void> setNewRoutePath(NavStackModel configuration) async {
     final int request = ++_routeRequest;
+    if (_handledInitialRoute && (_notifications?.back() ?? false)) {
+      return;
+    }
     if (_userBackNavigationPolicy != null && _handledInitialRoute) {
       final bool historyRequest =
           configuration is! _UserHistoryStack ||

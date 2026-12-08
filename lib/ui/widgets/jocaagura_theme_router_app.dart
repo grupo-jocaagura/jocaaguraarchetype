@@ -8,6 +8,7 @@ class JocaaguraThemedRouterApp extends StatelessWidget {
     required this.routeInformationParser,
     required this.routeInformationProvider,
     required this.appManager,
+    this.errorNotifications,
     super.key,
   });
 
@@ -19,6 +20,25 @@ class JocaaguraThemedRouterApp extends StatelessWidget {
   final RouteInformationProvider routeInformationProvider;
 
   final AbstractAppManager appManager;
+  final ErrorNotificationConfig? errorNotifications;
+
+  Widget _wrap(BuildContext context, Widget? child) {
+    appManager.responsive.setSizeFromContext(context);
+    final Widget content = child ?? const SizedBox.shrink();
+    final ErrorNotificationConfig? config = errorNotifications;
+    if (config == null) {
+      return content;
+    }
+    return ErrorNotificationHost(
+      notifications: appManager.notifications,
+      responsive: appManager.responsive,
+      config: config,
+      delegate: routerDelegate is MyAppRouterDelegate
+          ? routerDelegate as MyAppRouterDelegate
+          : null,
+      child: content,
+    );
+  }
 
   BlocDesignSystem? _tryDsBloc() {
     try {
@@ -75,10 +95,7 @@ class JocaaguraThemedRouterApp extends StatelessWidget {
             s.copyWith(mode: ThemeMode.dark),
           ),
           themeMode: s.mode,
-          builder: (BuildContext context, Widget? child) {
-            appManager.responsive.setSizeFromContext(context);
-            return child ?? const SizedBox.shrink();
-          },
+          builder: _wrap,
         );
       },
     );
@@ -111,10 +128,7 @@ class JocaaguraThemedRouterApp extends StatelessWidget {
           theme: light,
           darkTheme: dark,
           themeMode: s.mode,
-          builder: (BuildContext context, Widget? child) {
-            appManager.responsive.setSizeFromContext(context);
-            return child ?? const SizedBox.shrink();
-          },
+          builder: _wrap,
         );
       },
     );

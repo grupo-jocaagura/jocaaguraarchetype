@@ -75,6 +75,7 @@ class JocaaguraAppWithSession extends StatefulWidget {
     this.initialLocation = '/home',
     this.seedInitialFromPageManager = false,
     this.splashOverlayBuilder,
+    this.errorNotifications,
     this.userBackNavigationPolicy,
     this.sessionAppManager,
     this.configureMenusForLoggedIn,
@@ -117,6 +118,7 @@ class JocaaguraAppWithSession extends StatefulWidget {
     bool seedInitialFromPageManager = true,
     Widget Function(BuildContext, OnboardingState)? splashOverlayBuilder,
     SessionAppManager? sessionAppManager,
+    ErrorNotificationConfig? errorNotifications,
     UserBackNavigationPolicy? userBackNavigationPolicy,
     Key? key,
   }) {
@@ -137,6 +139,7 @@ class JocaaguraAppWithSession extends StatefulWidget {
       initialLocation: initialLocation,
       seedInitialFromPageManager: seedInitialFromPageManager,
       splashOverlayBuilder: splashOverlayBuilder,
+      errorNotifications: errorNotifications,
       userBackNavigationPolicy: userBackNavigationPolicy,
       sessionAppManager: sessionAppManager,
       configureMenusForLoggedIn: configureMenusForLoggedIn,
@@ -167,6 +170,9 @@ class JocaaguraAppWithSession extends StatefulWidget {
   /// Optional policy for user back navigation, independent of session resets.
   final UserBackNavigationPolicy? userBackNavigationPolicy;
 
+  /// Opt into typed notifications. Omit to preserve the legacy shell.
+  final ErrorNotificationConfig? errorNotifications;
+
   /// Initial URL for the router when not seeding from [PageManager].
   final String initialLocation;
 
@@ -190,10 +196,50 @@ class JocaaguraAppWithSession extends StatefulWidget {
 class _JocaaguraAppWithSessionState extends State<JocaaguraAppWithSession> {
   late final SessionAppManager _sessionAppManager;
   late final bool _ownsSessionAppManager;
+  StreamSubscription<SessionState>? _notificationSession;
+
+  static String? _identity(SessionState state) => switch (state) {
+    Authenticated(:final UserModel user) => user.id,
+    Refreshing(:final Authenticated previous) => previous.user.id,
+    _ => null,
+  };
+
+  void _watchNotifications() {
+    _notificationSession?.cancel();
+    _notificationSession = null;
+    if (widget.errorNotifications == null) {
+      return;
+    }
+    final BlocSession session = widget.sessionBloc;
+    final BlocUserNotifications notifications = widget.appManager.notifications;
+    String? identity = _identity(session.stateOrDefault);
+    _notificationSession = session.stream.listen((SessionState state) {
+      final String? next = _identity(state);
+      if (identity != next || state is SessionError) {
+        notifications.resetErrors();
+      }
+      identity = next;
+    });
+  }
+
+  @override
+  void didUpdateWidget(covariant JocaaguraAppWithSession oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.sessionBloc != oldWidget.sessionBloc ||
+        widget.appManager != oldWidget.appManager ||
+        (widget.errorNotifications == null) !=
+            (oldWidget.errorNotifications == null)) {
+      if (oldWidget.errorNotifications != null) {
+        oldWidget.appManager.notifications.resetErrors();
+      }
+      _watchNotifications();
+    }
+  }
 
   @override
   void initState() {
     super.initState();
+    _watchNotifications();
     _ownsSessionAppManager = widget.sessionAppManager == null;
 
     _sessionAppManager =
@@ -222,12 +268,14 @@ class _JocaaguraAppWithSessionState extends State<JocaaguraAppWithSession> {
       initialLocation: widget.initialLocation,
       seedInitialFromPageManager: widget.seedInitialFromPageManager,
       splashOverlayBuilder: widget.splashOverlayBuilder,
+      errorNotifications: widget.errorNotifications,
       userBackNavigationPolicy: widget.userBackNavigationPolicy,
     );
   }
 
   @override
   void dispose() {
+    _notificationSession?.cancel();
     // Este wrapper es el dueño del AppManager.
     if (!widget.appManager.isDisposed) {
       widget.appManager.dispose();

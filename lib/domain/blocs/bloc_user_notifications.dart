@@ -115,6 +115,7 @@ class BlocUserNotifications extends BlocModule {
       return;
     }
     isDisposed = true;
+    _errorQueues[this]?.close();
     _autoCloseTimer?.cancel();
     _autoCloseTimer = null;
     _controller.dispose();
