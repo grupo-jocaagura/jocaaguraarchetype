@@ -136,6 +136,26 @@ final List<DsWidgetCatalogEntry> dsWidgetCatalog = <DsWidgetCatalogEntry>[
     snippet: "const DsStarWidget(fill: 0.5, semanticLabel: 'Media estrella')",
     preview: _starPreview,
   ),
+  DsWidgetCatalogEntry(
+    anatomy: _anatomy(
+      'ds.widget.group_star',
+      'DsGroupStarWidget',
+      'A single row of stars showing progress towards a goal.',
+      <String>[
+        'Completion fills stars from left to right, with one partial star at most.',
+        'The frame scales the stars, spacing and content padding together.',
+        'Use a single accessible label for the entire row.',
+      ],
+      <String>[
+        'DsStarWidget.defaultSize',
+        'DsGroupStarWidget.defaultSpacing',
+        'DsGroupStarWidget.defaultContentPadding',
+      ],
+    ),
+    family: 'Icons',
+    snippet: 'const DsGroupStarWidget(starCount: 5, completion: 0.9)',
+    preview: _groupStarPreview,
+  ),
   _iconButtonEntry,
   _actionButtonEntry(primary: true),
   _actionButtonEntry(primary: false),
@@ -223,6 +243,54 @@ final List<DsWidgetCatalogEntry> dsWidgetCatalog = <DsWidgetCatalogEntry>[
   ),
 ];
 
+const Color _jugosoOutline = Color(0xFF043C98);
+const Color _jugosoHighlight = Color(0xF2FFFCE0);
+const Color _jugosoShadow = Color(0x47051F57);
+const RadialGradient _jugosoFill = RadialGradient(
+  center: DsStarWidget.defaultGradientCenter,
+  radius: DsStarWidget.defaultGradientRadius,
+  colors: <Color>[
+    Color(0xFFFFF280),
+    Color(0xFFFFCF09),
+    Color(0xFFFFBF00),
+    Color(0xFFFFA300),
+    Color(0xFFF99000),
+    Color(0xFFE97800),
+  ],
+  stops: <double>[0, 0.45, 0.665, 0.675, 0.9, 1],
+);
+
+Widget _groupStarPreview(BuildContext context) {
+  return Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: <Widget>[
+      const Text('Jugoso · 5 estrellas'),
+      for (final double fraction in <double>[1, 0.9])
+        DsGroupStarWidget(
+          starCount: 5,
+          completion: fraction,
+          size: const Size(248, 72),
+          fillGradient: _jugosoFill,
+          outlineColor: _jugosoOutline,
+          highlightColor: _jugosoHighlight,
+          shadowColor: _jugosoShadow,
+          semanticLabel: 'Cumplimiento del ${(fraction * 100).round()} %',
+        ),
+      SizedBox(height: context.dsTokens.spacingSm),
+      const Text('Paleta del DS · 3 estrellas sin márgenes'),
+      SizedBox(height: context.dsTokens.spacingSm),
+      const DsGroupStarWidget(
+        starCount: 3,
+        completion: 0.5,
+        size: Size(120, 36),
+        contentPadding: EdgeInsets.zero,
+        semanticLabel: 'Cumplimiento del 50 %',
+      ),
+    ],
+  );
+}
+
 Widget _starPreview(BuildContext context) {
   final ModelDsExtendedTokens tokens = context.dsTokens;
   return Column(
@@ -254,22 +322,10 @@ Widget _starPreview(BuildContext context) {
               fill: fill,
               size: DsStarWidget.defaultSize * 3,
               semanticLabel: '${(fill * 100).round()} %',
-              outlineColor: const Color(0xFF043C98),
-              highlightColor: const Color(0xF2FFFCE0),
-              shadowColor: const Color(0x47051F57),
-              fillGradient: const RadialGradient(
-                center: DsStarWidget.defaultGradientCenter,
-                radius: DsStarWidget.defaultGradientRadius,
-                colors: <Color>[
-                  Color(0xFFFFF280),
-                  Color(0xFFFFCF09),
-                  Color(0xFFFFBF00),
-                  Color(0xFFFFA300),
-                  Color(0xFFF99000),
-                  Color(0xFFE97800),
-                ],
-                stops: <double>[0, 0.45, 0.665, 0.675, 0.9, 1],
-              ),
+              outlineColor: _jugosoOutline,
+              highlightColor: _jugosoHighlight,
+              shadowColor: _jugosoShadow,
+              fillGradient: _jugosoFill,
             ),
         ],
       ),
