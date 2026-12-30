@@ -144,6 +144,7 @@ final List<DsWidgetCatalogEntry> dsWidgetCatalog = <DsWidgetCatalogEntry>[
       <String>[
         'Completion fills stars from left to right, with one partial star at most.',
         'The frame scales the stars, spacing and content padding together.',
+        'Opt into motion with animate. Decreases drain without a turn.',
         'Use a single accessible label for the entire row.',
       ],
       <String>[
@@ -153,7 +154,7 @@ final List<DsWidgetCatalogEntry> dsWidgetCatalog = <DsWidgetCatalogEntry>[
       ],
     ),
     family: 'Icons',
-    snippet: 'const DsGroupStarWidget(starCount: 5, completion: 0.9)',
+    snippet: 'const DsGroupStarWidget(\n  starCount: 5, completion: 0.9, animate: true,\n)',
     preview: _groupStarPreview,
   ),
   _iconButtonEntry,
@@ -265,7 +266,9 @@ Widget _groupStarPreview(BuildContext context) {
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.start,
     children: <Widget>[
-      const Text('Jugoso · 5 estrellas'),
+      const _GroupStarDemo(),
+      SizedBox(height: context.dsTokens.spacingLg),
+      const Text('Referencia estática · Jugoso'),
       for (final double fraction in <double>[1, 0.9])
         DsGroupStarWidget(
           starCount: 5,
@@ -289,6 +292,80 @@ Widget _groupStarPreview(BuildContext context) {
       ),
     ],
   );
+}
+
+class _GroupStarDemo extends StatefulWidget {
+  const _GroupStarDemo();
+
+  @override
+  State<_GroupStarDemo> createState() => _GroupStarDemoState();
+}
+
+class _GroupStarDemoState extends State<_GroupStarDemo> {
+  double _target = 0.9;
+  double? _drag;
+  bool _animate = true;
+  int _replay = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool reduced = MediaQuery.disableAnimationsOf(context);
+    return Material(
+      type: MaterialType.transparency,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Text(
+            'Cumplimiento · ${((_drag ?? _target) * 100).round()} %',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          DsGroupStarWidget(
+            key: ValueKey<int>(_replay),
+            starCount: 5,
+            completion: _target,
+            animate: _animate,
+            size: const Size(310, 90),
+            fillGradient: _jugosoFill,
+            outlineColor: _jugosoOutline,
+            highlightColor: _jugosoHighlight,
+            shadowColor: _jugosoShadow,
+            semanticLabel: 'Cumplimiento del ${(_target * 100).round()} %',
+          ),
+          Slider(
+            value: _drag ?? _target,
+            divisions: 100,
+            onChanged: (double value) => setState(() => _drag = value),
+            onChangeEnd: (double value) => setState(() {
+              _target = value;
+              _drag = null;
+            }),
+          ),
+          if (reduced)
+            const Text('Movimiento reducido activado en el sistema.')
+          else
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: context.dsTokens.spacingSm,
+              children: <Widget>[
+                Switch(
+                  value: _animate,
+                  onChanged: (bool value) => setState(() => _animate = value),
+                ),
+                const Text('Animar'),
+                TextButton.icon(
+                  icon: const Icon(Icons.replay),
+                  label: const Text('Repetir'),
+                  onPressed: _animate && _target > 0
+                      ? () => setState(() => _replay++)
+                      : null,
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
 }
 
 Widget _starPreview(BuildContext context) {

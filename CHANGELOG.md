@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Show progress in a passive row of stars with `DsGroupStarWidget` (#213).
   The row distributes fractional completion from left to right and scales
   the stars, spacing and configurable padding together.
+- Set `animate: true` to grow the stars as they fill and spin the whole row
+  in sync. Decreases drain without a new spin. The group honors reduced motion
+  and stays static by default. Try the replay and progress controls in the gallery.
 
 ## [5.4.2] - 2026-12-29
 

@@ -263,6 +263,43 @@ El grupo hereda los colores del DS. Para personalizar toda la fila, usa
 `fillGradient`, `outlineColor`, `highlightColor` y `shadowColor` como en
 [`DsStarWidget`](#ds.widget.star). Cada estrella conserva su propio degradado.
 
+#### Animación opcional
+
+```dart
+const DsGroupStarWidget(
+  starCount: 5,
+  completion: 0.65,
+  animate: true,
+  semanticLabel: 'Cumplimiento del 65 %',
+)
+```
+
+Con `animate: true`, la fila aparece a media escala y se llena de izquierda
+a derecha. En este ejemplo, las tres primeras estrellas y la cuarta, que
+solo se llena un cuarto, alcanzan la misma escala máxima. La quinta sigue
+vacía. Las cinco dan una vuelta simultánea alrededor de sus centros y
+recuperan el tamaño normal. La fila conserva su espacio durante el giro.
+
+| Parámetro | Valor predeterminado | Efecto |
+| --- | --- | --- |
+| `animate` | `false` | Activa la secuencia al aparecer y al cambiar el cumplimiento. |
+| `initialScale` | `0.5` | Escala de entrada, mayor que 0 y hasta 1. |
+| `peakScale` | `1.2` | Escala máxima de las estrellas con relleno, como mínimo 1. |
+| `fillDuration` | 900 ms | Tiempo de llenado o vaciado. |
+| `celebrationDuration` | 450 ms | Tiempo de giro y retorno al tamaño normal. |
+
+Al aumentar el cumplimiento, la transición parte del estado visible. Al
+disminuir, la fila se vacía sin iniciar otro giro. Un valor inicial de cero
+muestra la fila vacía en reposo. Reconstruir con el mismo objetivo normalizado
+no reinicia la animación. Cambiar la cantidad de estrellas o la clave del grupo
+inicia una nueva secuencia. Usa duraciones no negativas y escalas finitas.
+`Duration.zero` omite la fase correspondiente. Si el sistema solicita movimiento
+reducido, se muestra el resultado final de inmediato.
+
+En **Icons → DsGroupStarWidget**, suelta el deslizador para cambiar el objetivo.
+Usa **Repetir** para volver a empezar y **Animar** para comparar con la versión
+estática. Los controles pertenecen a la galería. El grupo sigue siendo pasivo.
+
 <a id="ds.widget.icon_button"></a>
 ### Botones de icono
 
