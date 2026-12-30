@@ -1,5 +1,43 @@
 # jocaagura archetype
 
+## Baraja de widgets
+
+Desde `example/` ejecuta `flutter run -d chrome -t lib/swipe_deck_example.dart`.
+En el [ejemplo](lib/swipe_deck_example.dart), toca el corazón para marcar un
+favorito sin avanzar. Toca el fondo, arrastra a cualquier lado o pulsa
+**Siguiente** para ver la próxima ficha. La última vuelve a la primera.
+
+```dart
+// Conserva el controlador en el State de la pantalla.
+final SwipeDeckController deck = SwipeDeckController();
+
+Widget viewer(List<Widget> pages, ValueChanged<int> onChanged) {
+  return Column(
+    mainAxisSize: MainAxisSize.min,
+    children: <Widget>[
+      AspectRatio(
+        aspectRatio: 336 / 396,
+        child: SwipeDeckWidget(
+          controller: deck,
+          onChanged: onChanged,
+          children: pages,
+        ),
+      ),
+      FilledButton(onPressed: deck.next, child: const Text('Siguiente')),
+    ],
+  );
+}
+```
+
+La pantalla decide las dimensiones, el contenido de cada ficha y cómo usar
+el índice que entrega `onChanged` al terminar la animación. El índice comienza
+en cero. Un arrastre de un cuarto del ancho o un gesto rápido en la misma
+dirección completa la salida. Al soltar antes, la ficha regresa a su sitio.
+
+Deja espacio encima para las tres vistas previas o usa `previewCount: 0`
+si las fichas son transparentes. Guarda los datos persistentes en la pantalla
+o en tu BLoC, ya que los widgets fuera de la pila visible se desmontan.
+
 ## Notificaciones transversales 5.4.0
 
 Este es el consumidor oficial de referencia del [issue #205](https://github.com/grupo-jocaagura/jocaaguraarchetype/issues/205).

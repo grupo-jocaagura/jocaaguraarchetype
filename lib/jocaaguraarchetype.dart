@@ -6,6 +6,7 @@ import 'dart:math';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/semantics.dart'
     show SemanticsRole, SemanticsService, SemanticsValidationResult;
 import 'package:flutter/services.dart';
@@ -193,6 +194,7 @@ part 'ui/widgets/responsive_nx_base.dart';
 part 'ui/widgets/responsive_size_widget.dart';
 part 'ui/widgets/secondary_option_widget.dart';
 part 'ui/widgets/side_by_side_widget.dart';
+part 'ui/widgets/swipe_deck_widget.dart';
 part 'ui/widgets/work_area_widget.dart';
 part 'utils/helper_acl_errors.dart';
 part 'utils/lab_color.dart';

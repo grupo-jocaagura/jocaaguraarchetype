@@ -3,6 +3,9 @@
 Consulta el [índice rápido de widgets DS](doc/ds-widget-index.md) para descubrir
 componentes públicos, texto responsive y la galería ejecutable.
 
+Para recorrer una lista de widgets mediante arrastre, toque o clic externo,
+consulta el [ejemplo de SwipeDeckWidget](example/README.md#baraja-de-widgets).
+
 Arquetipo base para aplicaciones Flutter con enfoque de Clean Architecture, BLoCs transversales, navegación, theming y utilidades reutilizables sobre `jocaagura_domain`.
 
 ## Estado actual
