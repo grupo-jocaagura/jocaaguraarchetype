@@ -145,6 +145,7 @@ part 'ui/widgets/ds_interactive_widget.dart';
 part 'ui/widgets/ds_item_button_widget.dart';
 part 'ui/widgets/ds_item_widget.dart';
 part 'ui/widgets/ds_loading_widget.dart';
+part 'ui/widgets/ds_star_widget.dart';
 part 'ui/widgets/forms/ds_select_input_widget.dart';
 part 'ui/widgets/forms/ds_selection_field.dart';
 part 'ui/widgets/forms/ds_radio_group_field_widget.dart';

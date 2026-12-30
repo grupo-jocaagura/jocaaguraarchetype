@@ -21,6 +21,7 @@ import 'package:flutter/widgets.dart';
 | Componente | Propósito y ejemplo mínimo | API | ID de galería |
 | --- | --- | --- | --- |
 | `DsIconWidget` | Icono pasivo: `DsIconWidget(icon: Icons.info, semanticLabel: 'Información')` | [Fuente](../lib/ui/widgets/ds_icon_widget.dart) | `ds.widget.icon` |
+| `DsStarWidget` | Estrella pasiva con relleno parcial · `DsStarWidget(fill: 0.5)` | [Fuente](../lib/ui/widgets/ds_star_widget.dart) · [Ficha](#ds.widget.star) | `ds.widget.star` |
 | `DsIconButtonWidget` | Acción por icono: `DsIconButtonWidget(icon: Icons.add, semanticLabel: 'Agregar ítem', onPressed: addItem)` | [Fuente](../lib/ui/widgets/ds_icon_button_widget.dart) | `ds.widget.icon_button` |
 | `DsPrimaryButtonWidget` | Acción principal · `DsPrimaryButtonWidget(label: 'Guardar', onPressed: save)` | [Fuente](../lib/ui/widgets/ds_action_button_widget.dart) · [Ficha](#ds.widget.primary_button) | `ds.widget.primary_button` |
 | `DsSecondaryButtonWidget` | Acción de menor énfasis · `DsSecondaryButtonWidget(label: 'Cancelar', onPressed: cancel)` | [Fuente](../lib/ui/widgets/ds_action_button_widget.dart) · [Ficha](#ds.widget.secondary_button) | `ds.widget.secondary_button` |
@@ -157,6 +158,60 @@ El color final es `colorScheme.onSurface`. Un `IconTheme` completo, como el de
 Un tamaño explícito no positivo o no finito produce `ArgumentError` en `build`.
 Una etiqueta recortada no vacía expone un único nodo informativo de imagen.
 Sin etiqueta es decorativo. No maneja acciones ni estados interactivos.
+
+<a id="ds.widget.star"></a>
+### Estrella con relleno parcial
+
+`DsStarWidget` muestra una sola estrella. El valor `fill` controla el avance
+horizontal del borde circular de izquierda a derecha. Con `0` queda el contorno
+con el interior transparente, con `0.5` la curva pasa por el centro y con `1`
+se ve todo el relleno. El avance mide distancia horizontal, no área pintada.
+El recorte afecta al degradado y al reflejo. El contorno y la sombra se mantienen.
+
+```dart
+const DsStarWidget(fill: 0.5, semanticLabel: 'Media estrella')
+```
+
+Usa de preferencia los colores del DS. El degradado radial toma
+`warningContainer` y `warning` de `DsSemanticColorsExtension`. Sin la extensión,
+usa `tertiaryContainer` y `tertiary` del tema. El contorno usa `primary`, el
+reflejo `onPrimary` y la sombra `shadow` al 28 %. En modo oscuro, el reflejo usa
+`onSurface` y el degradado invierte el orden. Para adaptar la paleta, define
+solo los campos necesarios entre `fillGradient`, `outlineColor`, `highlightColor`
+y `shadowColor`. La [galería](../example/lib/ds_widget_catalog.dart) compara
+ambas variantes en cinco niveles de relleno.
+
+Puedes ajustar cada valor en el constructor o reutilizar las constantes de
+`DsStarWidget` al crear una variante de la estrella.
+
+| Parámetro | Constante pública | Valor predeterminado |
+| --- | --- | --- |
+| `size` | `defaultSize` | 18 píxeles lógicos |
+| `gradientCenter` | `defaultGradientCenter` | `Alignment(-0.32, -0.53)` |
+| `gradientRadius` | `defaultGradientRadius` | 0.61 del lado |
+| `shadowAlpha` | `defaultShadowAlpha` | 0.28 |
+
+```dart
+const DsStarWidget(
+  fill: 0.75,
+  size: DsStarWidget.defaultSize * 2,
+  gradientCenter: Alignment.center,
+  gradientRadius: 0.8,
+  shadowAlpha: 0.15,
+)
+```
+
+Un `fillGradient` explícito sustituye el degradado radial del tema, incluido su
+centro y radio. Si defines `shadowColor`, se conserva su propia opacidad.
+Todos los valores numéricos deben ser finitos, incluidas las coordenadas del
+centro. El tamaño y el radio deben ser positivos. Tanto `fill` como `shadowAlpha`
+admiten valores de 0 a 1 inclusive. Un valor inválido produce `ArgumentError`
+en `build`.
+
+Para cambiar el valor, vuelve a construir el widget. La estrella no
+captura gestos ni emite eventos. Si la puntuación ya tiene una etiqueta de
+grupo, omite `semanticLabel` en cada estrella para evitar lecturas repetidas.
+Una etiqueta con texto expone una imagen informativa sin acciones.
 
 <a id="ds.widget.icon_button"></a>
 ### Botones de icono
