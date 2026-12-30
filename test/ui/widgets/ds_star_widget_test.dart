@@ -43,6 +43,90 @@ Future<Color Function(double, double)> _pixels(WidgetTester tester) async {
 }
 
 void main() {
+  test('the const constructor uses the public design defaults', () {
+    const DsStarWidget star = DsStarWidget(fill: 1);
+    expect(star.size, DsStarWidget.defaultSize);
+    expect(star.gradientCenter, DsStarWidget.defaultGradientCenter);
+    expect(star.gradientRadius, DsStarWidget.defaultGradientRadius);
+    expect(star.shadowAlpha, DsStarWidget.defaultShadowAlpha);
+    expect(star.size, 18);
+    expect(star.gradientCenter, const Alignment(-0.32, -0.53));
+    expect(star.gradientRadius, 0.61);
+    expect(star.shadowAlpha, 0.28);
+  });
+
+  testWidgets(
+    'center, radius and shadow alpha independently update the theme paint',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(_host(const DsStarWidget(fill: 1)));
+      final Color Function(double, double) original = await _pixels(tester);
+      await tester.pumpWidget(
+        _host(const DsStarWidget(fill: 1, gradientCenter: Alignment.center)),
+      );
+      final Color Function(double, double) centered = await _pixels(tester);
+      expect(centered(9, 9), isNot(original(9, 9)));
+
+      await tester.pumpWidget(
+        _host(
+          const DsStarWidget(
+            fill: 1,
+            gradientCenter: Alignment.center,
+            gradientRadius: 0.1,
+          ),
+        ),
+      );
+      final Color Function(double, double) focused = await _pixels(tester);
+      expect(focused(12, 9), isNot(centered(12, 9)));
+
+      for (final double alpha in <double>[0, 1]) {
+        await tester.pumpWidget(
+          _host(DsStarWidget(fill: 1, shadowAlpha: alpha)),
+        );
+        final Color Function(double, double) changed = await _pixels(tester);
+        expect(changed(9, 9), original(9, 9));
+        expect(
+          changed(5, 16.9).a,
+          alpha == 0 ? isZero : greaterThan(original(5, 16.9).a),
+        );
+      }
+    },
+  );
+
+  testWidgets('explicit gradient and shadow color take precedence', (
+    WidgetTester tester,
+  ) async {
+    const RadialGradient gradient = RadialGradient(
+      colors: <Color>[Colors.red, Colors.blue],
+    );
+    const Color shadow = Color(0xA0000000);
+    await tester.pumpWidget(
+      _host(
+        const DsStarWidget(
+          fill: 1,
+          fillGradient: gradient,
+          shadowColor: shadow,
+        ),
+      ),
+    );
+    final Color Function(double, double) original = await _pixels(tester);
+    await tester.pumpWidget(
+      _host(
+        const DsStarWidget(
+          fill: 1,
+          fillGradient: gradient,
+          gradientCenter: Alignment.topRight,
+          gradientRadius: 0.1,
+          shadowColor: shadow,
+          shadowAlpha: 0,
+        ),
+      ),
+    );
+    final Color Function(double, double) changed = await _pixels(tester);
+    expect(changed(9, 9), original(9, 9));
+    expect(changed(5, 16.9).a, greaterThan(0));
+    expect(changed(5, 16.9), original(5, 16.9));
+  });
+
   testWidgets('the circular mask clips only fill and reflection, even in RTL', (
     WidgetTester tester,
   ) async {
@@ -61,7 +145,10 @@ void main() {
         ),
       );
       final Color Function(double, double) pixel = await _pixels(tester);
-      expect(tester.getSize(find.byType(DsStarWidget)), const Size.square(18));
+      expect(
+        tester.getSize(find.byType(DsStarWidget)),
+        const Size.square(DsStarWidget.defaultSize),
+      );
       expect(pixel(9, 1.4), ink);
       expect(pixel(16.4, 7), ink);
       expect(pixel(5, 16.9).a, greaterThan(0));
@@ -130,7 +217,7 @@ void main() {
     expect(resized(9, 1.4).toARGB32(), Colors.green.toARGB32());
   });
 
-  testWidgets('rejects invalid fill and size values during build', (
+  testWidgets('rejects invalid numeric parameters during build', (
     WidgetTester tester,
   ) async {
     for (final double fill in <double>[
@@ -141,9 +228,24 @@ void main() {
     ]) {
       await tester.pumpWidget(_host(DsStarWidget(fill: fill)));
       expect(tester.takeException(), isArgumentError);
+      await tester.pumpWidget(_host(DsStarWidget(fill: 1, shadowAlpha: fill)));
+      expect(tester.takeException(), isArgumentError);
     }
     for (final double size in <double>[0, -1, double.nan, double.infinity]) {
       await tester.pumpWidget(_host(DsStarWidget(fill: 1, size: size)));
+      expect(tester.takeException(), isArgumentError);
+      await tester.pumpWidget(
+        _host(DsStarWidget(fill: 1, gradientRadius: size)),
+      );
+      expect(tester.takeException(), isArgumentError);
+    }
+    for (final Alignment center in const <Alignment>[
+      Alignment(double.nan, 0),
+      Alignment(0, double.infinity),
+    ]) {
+      await tester.pumpWidget(
+        _host(DsStarWidget(fill: 1, gradientCenter: center)),
+      );
       expect(tester.takeException(), isArgumentError);
     }
   });
@@ -185,7 +287,7 @@ void main() {
             GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () => taps++,
-              child: const SizedBox.square(dimension: 18),
+              child: const SizedBox.square(dimension: DsStarWidget.defaultSize),
             ),
             const DsStarWidget(fill: 1),
           ],

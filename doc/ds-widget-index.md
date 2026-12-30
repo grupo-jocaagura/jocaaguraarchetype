@@ -124,9 +124,34 @@ solo los campos necesarios entre `fillGradient`, `outlineColor`, `highlightColor
 y `shadowColor`. La [galería](../example/lib/ds_widget_catalog.dart) compara
 ambas variantes en cinco niveles de relleno.
 
-El lado predeterminado es de 18 píxeles lógicos. Un `size` no positivo o no
-finito, o un `fill` no finito o fuera de [0, 1], produce `ArgumentError` en
-`build`. Para cambiar el valor, vuelve a construir el widget. La estrella no
+Puedes ajustar cada valor en el constructor o reutilizar las constantes de
+`DsStarWidget` al crear una variante de la estrella.
+
+| Parámetro | Constante pública | Valor predeterminado |
+| --- | --- | --- |
+| `size` | `defaultSize` | 18 píxeles lógicos |
+| `gradientCenter` | `defaultGradientCenter` | `Alignment(-0.32, -0.53)` |
+| `gradientRadius` | `defaultGradientRadius` | 0.61 del lado |
+| `shadowAlpha` | `defaultShadowAlpha` | 0.28 |
+
+```dart
+const DsStarWidget(
+  fill: 0.75,
+  size: DsStarWidget.defaultSize * 2,
+  gradientCenter: Alignment.center,
+  gradientRadius: 0.8,
+  shadowAlpha: 0.15,
+)
+```
+
+Un `fillGradient` explícito sustituye el degradado radial del tema, incluido su
+centro y radio. Si defines `shadowColor`, se conserva su propia opacidad.
+Todos los valores numéricos deben ser finitos, incluidas las coordenadas del
+centro. El tamaño y el radio deben ser positivos. Tanto `fill` como `shadowAlpha`
+admiten valores de 0 a 1 inclusive. Un valor inválido produce `ArgumentError`
+en `build`.
+
+Para cambiar el valor, vuelve a construir el widget. La estrella no
 captura gestos ni emite eventos. Si la puntuación ya tiene una etiqueta de
 grupo, omite `semanticLabel` en cada estrella para evitar lecturas repetidas.
 Una etiqueta con texto expone una imagen informativa sin acciones.

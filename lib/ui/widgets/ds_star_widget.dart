@@ -8,11 +8,14 @@ part of 'package:jocaaguraarchetype/jocaaguraarchetype.dart';
 ///
 /// Prefer the design system's semantic warning palette and theme colors.
 /// Each explicit appearance parameter overrides only its own default.
-/// Invalid [fill] or [size] values throw [ArgumentError] during build.
+/// Invalid numeric parameters throw [ArgumentError] during build.
 class DsStarWidget extends StatelessWidget {
   const DsStarWidget({
     required this.fill,
-    this.size = 18,
+    this.size = defaultSize,
+    this.gradientCenter = defaultGradientCenter,
+    this.gradientRadius = defaultGradientRadius,
+    this.shadowAlpha = defaultShadowAlpha,
     this.fillGradient,
     this.outlineColor,
     this.highlightColor,
@@ -21,6 +24,18 @@ class DsStarWidget extends StatelessWidget {
     super.key,
   });
 
+  /// Preferred side length in logical pixels.
+  static const double defaultSize = 18;
+
+  /// Light source of the theme's radial gradient.
+  static const Alignment defaultGradientCenter = Alignment(-0.32, -0.53);
+
+  /// Radius as a fraction of the star's side length.
+  static const double defaultGradientRadius = 0.61;
+
+  /// Opacity applied to the theme shadow color.
+  static const double defaultShadowAlpha = 0.28;
+
   /// Horizontal progress from 0 (empty) to 1 (full), inclusive.
   /// The curved edge crosses the center at 0.5.
   final double fill;
@@ -28,7 +43,17 @@ class DsStarWidget extends StatelessWidget {
   /// Preferred side length in logical pixels. Must be positive and finite.
   final double size;
 
+  /// Finite center of the radial gradient when [fillGradient] is omitted.
+  final Alignment gradientCenter;
+
+  /// Positive, finite relative radius when [fillGradient] is omitted.
+  final double gradientRadius;
+
+  /// Opacity in [0, 1] applied only when [shadowColor] is omitted.
+  final double shadowAlpha;
+
   /// Gradient anchored to the full star, independent of [fill].
+  /// Overrides both [gradientCenter] and [gradientRadius].
   final Gradient? fillGradient;
 
   /// Color of the continuous outline, including when empty.
@@ -37,7 +62,7 @@ class DsStarWidget extends StatelessWidget {
   /// Color of the reflection inside the filled region.
   final Color? highlightColor;
 
-  /// Exterior shadow, including its opacity. Use transparent to hide it.
+  /// Exterior shadow with its own opacity, overriding [shadowAlpha].
   final Color? shadowColor;
 
   /// A nonblank label exposes one informational image. Otherwise decorative.
@@ -50,6 +75,27 @@ class DsStarWidget extends StatelessWidget {
     }
     if (!size.isFinite || size <= 0) {
       throw ArgumentError.value(size, 'size', 'Must be finite and positive.');
+    }
+    if (!gradientCenter.x.isFinite || !gradientCenter.y.isFinite) {
+      throw ArgumentError.value(
+        gradientCenter,
+        'gradientCenter',
+        'Coordinates must be finite.',
+      );
+    }
+    if (!gradientRadius.isFinite || gradientRadius <= 0) {
+      throw ArgumentError.value(
+        gradientRadius,
+        'gradientRadius',
+        'Must be finite and positive.',
+      );
+    }
+    if (!shadowAlpha.isFinite || shadowAlpha < 0 || shadowAlpha > 1) {
+      throw ArgumentError.value(
+        shadowAlpha,
+        'shadowAlpha',
+        'Must be finite and in [0, 1].',
+      );
     }
     final ThemeData theme = Theme.of(context);
     final ColorScheme scheme = theme.colorScheme;
@@ -67,8 +113,8 @@ class DsStarWidget extends StatelessWidget {
         gradient:
             fillGradient ??
             RadialGradient(
-              center: const Alignment(-0.32, -0.53),
-              radius: 0.61,
+              center: gradientCenter,
+              radius: gradientRadius,
               colors: dark
                   ? <Color>[accent, container]
                   : <Color>[container, accent],
@@ -77,7 +123,7 @@ class DsStarWidget extends StatelessWidget {
         outline: outlineColor ?? scheme.primary,
         highlight:
             highlightColor ?? (dark ? scheme.onSurface : scheme.onPrimary),
-        shadow: shadowColor ?? scheme.shadow.withValues(alpha: 0.28),
+        shadow: shadowColor ?? scheme.shadow.withValues(alpha: shadowAlpha),
       ),
     );
     final String label = semanticLabel?.trim() ?? '';

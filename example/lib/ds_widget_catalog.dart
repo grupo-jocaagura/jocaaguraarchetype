@@ -250,14 +250,14 @@ Widget _starPreview(BuildContext context) {
           for (final double fill in <double>[0, 0.25, 0.5, 0.75, 1])
             DsStarWidget(
               fill: fill,
-              size: 54,
+              size: DsStarWidget.defaultSize * 3,
               semanticLabel: '${(fill * 100).round()} %',
               outlineColor: const Color(0xFF043C98),
               highlightColor: const Color(0xF2FFFCE0),
               shadowColor: const Color(0x47051F57),
               fillGradient: const RadialGradient(
-                center: Alignment(-0.32, -0.53),
-                radius: 0.61,
+                center: DsStarWidget.defaultGradientCenter,
+                radius: DsStarWidget.defaultGradientRadius,
                 colors: <Color>[
                   Color(0xFFFFF280),
                   Color(0xFFFFCF09),
