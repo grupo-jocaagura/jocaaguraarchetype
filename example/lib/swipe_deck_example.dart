@@ -2,9 +2,10 @@ import 'package:jocaaguraarchetype/jocaaguraarchetype.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() => runApp(
-  const MaterialApp(
+  MaterialApp(
     debugShowCheckedModeBanner: false,
-    home: SwipeDeckExample(),
+    theme: defaultModelDesignSystem().toThemeData(brightness: Brightness.light),
+    home: const SwipeDeckExample(),
   ),
 );
 
@@ -16,13 +17,14 @@ class SwipeDeckExample extends StatefulWidget {
 }
 
 class _SwipeDeckExampleState extends State<SwipeDeckExample> {
-  final SwipeDeckController _deck = SwipeDeckController();
-  int _index = 0;
+  final DsSwipeDeckController _deck = DsSwipeDeckController();
+  DsSwipeDeckEvent? _lastEvent;
   bool _favorite = false;
 
   @override
   Widget build(BuildContext context) {
     final TextTheme text = Theme.of(context).textTheme;
+    final int index = _lastEvent?.currentIndex ?? 0;
     final List<Widget> pages = <Widget>[
       _surface(
         const Color(0xff92e5fa),
@@ -32,12 +34,14 @@ class _SwipeDeckExampleState extends State<SwipeDeckExample> {
             const Icon(Icons.water_drop, size: 96),
             Text('Océano Azul', style: text.headlineMedium),
             const Text('Soda italiana de mora azul'),
-            IconButton(
-              tooltip: _favorite
+            DsIconButtonWidget(
+              icon: Icons.favorite_border,
+              selectedIcon: Icons.favorite,
+              state: ModelInteractiveState(isSelected: _favorite),
+              semanticLabel: _favorite
                   ? 'Quitar de favoritos'
                   : 'Guardar en favoritos',
               onPressed: () => setState(() => _favorite = !_favorite),
-              icon: Icon(_favorite ? Icons.favorite : Icons.favorite_border),
             ),
           ],
         ),
@@ -74,28 +78,45 @@ class _SwipeDeckExampleState extends State<SwipeDeckExample> {
                 children: <Widget>[
                   AspectRatio(
                     aspectRatio: 336 / 396,
-                    child: SwipeDeckWidget(
+                    child: DsSwipeDeckWidget(
                       controller: _deck,
-                      onChanged: (int index) => setState(() => _index = index),
+                      onAction: (DsSwipeDeckEvent event) =>
+                          setState(() => _lastEvent = event),
                       children: pages,
                     ),
                   ),
-                  const SizedBox(height: 48),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  _DeckPager(
+                    count: pages.length,
+                    current: index,
+                    onSelected: _deck.animateTo,
+                  ),
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 16,
                     children: <Widget>[
                       Text(
-                        '${_index + 1} de ${pages.length}',
+                        '${index + 1} de ${pages.length}',
                         style: text.titleMedium,
                       ),
-                      FilledButton(
+                      DsPrimaryButtonWidget(
+                        label: 'Siguiente',
+                        icon: Icons.chevron_right,
                         onPressed: _deck.next,
-                        child: const Text('Siguiente'),
                       ),
                     ],
                   ),
                   const SizedBox(height: 12),
-                  const Text('Toca la ficha o desliza hacia un lado.'),
+                  Text(switch (_lastEvent?.action) {
+                    null => 'Toca la ficha o desliza hacia un lado.',
+                    DsSwipeDeckAction.swipeLeft =>
+                      'Deslizaste hacia la izquierda',
+                    DsSwipeDeckAction.swipeRight =>
+                      'Deslizaste hacia la derecha',
+                    DsSwipeDeckAction.tap => 'Tocaste la ficha',
+                    DsSwipeDeckAction.programmatic =>
+                      'Avance desde el control externo',
+                  }),
                 ],
               ),
             ),
@@ -110,6 +131,58 @@ class _SwipeDeckExampleState extends State<SwipeDeckExample> {
       color: color,
       borderRadius: BorderRadius.circular(30),
       child: Center(child: content),
+    );
+  }
+}
+
+/// The indicator belongs to this screen. The deck only reports transitions.
+class _DeckPager extends StatelessWidget {
+  const _DeckPager({
+    required this.count,
+    required this.current,
+    required this.onSelected,
+  });
+
+  final int count;
+  final int current;
+  final ValueChanged<int> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final ModelDsExtendedTokens tokens =
+        theme.extension<DsExtendedTokensExtension>()?.tokens ??
+        const ModelDsExtendedTokens();
+    return Wrap(
+      alignment: WrapAlignment.center,
+      children: <Widget>[
+        for (int i = 0; i < count; i++)
+          Semantics(
+            button: true,
+            selected: i == current,
+            label: 'Ficha ${i + 1} de $count',
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: () => onSelected(i),
+              child: SizedBox.square(
+                dimension: kMinInteractiveDimension,
+                child: Center(
+                  child: AnimatedContainer(
+                    duration: tokens.animationDurationShort,
+                    width: i == current ? tokens.spacingLg : tokens.spacingSm,
+                    height: tokens.spacingSm,
+                    decoration: ShapeDecoration(
+                      shape: const StadiumBorder(),
+                      color: i == current
+                          ? theme.colorScheme.primary
+                          : theme.colorScheme.outlineVariant,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

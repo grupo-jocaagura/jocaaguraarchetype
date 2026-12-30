@@ -18,6 +18,7 @@ part 'ds_number_input_catalog.dart';
 part 'ds_password_input_catalog.dart';
 part 'ds_radio_group_field_catalog.dart';
 part 'ds_select_input_catalog.dart';
+part 'ds_swipe_deck_catalog.dart';
 part 'ds_switch_field_catalog.dart';
 part 'ds_text_input_catalog.dart';
 part 'ds_time_input_catalog.dart';
@@ -132,6 +133,7 @@ final List<DsWidgetCatalogEntry> dsWidgetCatalog = <DsWidgetCatalogEntry>[
   _formStepperEntry,
   _formActionsEntry,
   ..._feedbackEntries,
+  _swipeDeckEntry,
   DsWidgetCatalogEntry(
     anatomy: _anatomy(
       'ds.widget.text_responsive',

@@ -6,6 +6,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.4.1] - 2026-12-29
+
+### Added
+
+- Browse arbitrary widgets in a circular or finite stack with
+  `DsSwipeDeckWidget` (#209). Swipe in either direction, tap the front
+  widget or use `DsSwipeDeckController` to advance or select a specific item.
+- Use `DsSwipeDeckEvent` to distinguish gestures and programmatic navigation.
+  Finite decks deliver the last action before calling `onCompleted` once.
+- Explore the component in the DS gallery and in two runnable examples
+  covering interactive pagination and a ten-question survey with DS buttons.
+
 ## [5.4.0] - 2026-12-08
 
 ### Added
