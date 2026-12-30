@@ -6,6 +6,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.5.0] - 2026-12-30
+
+### Added
+
+- Navigate circular or finite stacks with `DsSwipeDeckWidget` using gestures
+  or `DsSwipeDeckController`. Use `DsSwipeDeckEvent` to track each action.
+  The examples cover pagination and a survey that ends after the last card.
+- Display fractional progress with `DsStarWidget`. A circular clip fills the
+  star from left to right while preserving its outline. Customize the size,
+  gradient, colors and shadow or use the design system defaults.
+- Distribute progress across a row of stars with `DsGroupStarWidget`. Padding
+  and spacing scale with the stars. The row is static by default. Set
+  `animate: true` to animate the fill and synchronized spin, or replay the
+  sequence in the gallery. The widget respects reduced motion settings.
+
+### Fixed
+
+- Render the `<appName>.<feature>` policy ID pattern as literal code in
+  `ModelAclSnapshot` documentation so Dartdoc preserves both placeholders.
+
 ## [5.4.3] - 2026-12-30
 
 ### Added

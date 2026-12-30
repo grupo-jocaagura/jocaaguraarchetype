@@ -1,5 +1,15 @@
 # Índice de widgets del Design System
 
+## Novedades de 5.5.0
+
+- Para recorrer fichas por gestos o desde un controlador, usa
+  [`DsSwipeDeckWidget`](#ds.widget.swipe_deck). Elige una baraja circular
+  para volver al inicio o una finita para completar una encuesta.
+- Para mostrar progreso sin interacción, usa [`DsStarWidget`](#ds.widget.star)
+  o [`DsGroupStarWidget`](#ds.widget.group_star). Con cinco estrellas,
+  `completion: 0.9` equivale a cuatro llenas y una a la mitad. La fila
+  escala los márgenes con las estrellas y solo se anima si activas `animate`.
+
 ## Imports
 
 Todos los widgets propios y los tres reexportados están disponibles con:

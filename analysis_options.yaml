@@ -197,6 +197,7 @@ linter:
     # - type_annotate_public_apis # subset of always_specify_types
     - type_init_formals
     # - unawaited_futures # too many false positives, especially with the way AnimationController works
+    - unintended_html_in_doc_comment
     - unnecessary_brace_in_string_interps
     - unnecessary_const
     - unnecessary_constructor_name
