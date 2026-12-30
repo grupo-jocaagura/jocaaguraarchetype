@@ -45,6 +45,7 @@ import 'package:flutter/widgets.dart';
 | `MySnackBarWidget` | Aviso temporal controlado por un flujo de mensajes | [Fuente](../lib/ui/widgets/my_snack_bar_widget.dart) · [Ficha](#ds.widget.snack_bar) | `ds.widget.snack_bar` |
 | `DsLayeredSurfaceWidget` | Superficie: `DsLayeredSurfaceWidget(gradientColors: [Colors.blue, Colors.purple], child: Text('Contenido'))` | [Fuente](../lib/ui/widgets/ds_layered_surface_widget.dart) | `ds.widget.layered_surface` |
 | `DsInteractiveBuilder` | Variantes: `DsInteractiveBuilder(state: state, enabledBuilder: (context, state) => Text('Activo'))` | [Fuente](../lib/ui/widgets/ds_interactive_widget.dart) | `ds.widget.interactive_builder` |
+| `DsSwipeDeckWidget` | Baraja circular o finita con avance por gesto, toque o controlador | [Fuente](../lib/ui/widgets/ds_swipe_deck_widget.dart) · [Ficha](#ds.widget.swipe_deck) | `ds.widget.swipe_deck` |
 | `TextResponsiveWidget` | Ajuste de texto: `TextResponsiveWidget(child: Text('Título', maxLines: 1))` | [API](https://pub.dev/documentation/text_responsive/1.3.0/text_responsive/TextResponsiveWidget-class.html) | `ds.widget.text_responsive` |
 | `ParagraphTextWidget` | Párrafo: `ParagraphTextWidget('Contenido', maxLines: 3)` | [API](https://pub.dev/documentation/text_responsive/1.3.0/text_responsive/ParagraphTextWidget-class.html) | `ds.widget.paragraph_text` |
 | `InlineTextWidget` | Etiqueta: `InlineTextWidget('Etiqueta')` | [API](https://pub.dev/documentation/text_responsive/1.3.0/text_responsive/InlineTextWidget-class.html) | `ds.widget.inline_text` |
@@ -59,6 +60,7 @@ La app compone el catálogo navegable con estas fuentes, sin duplicar componente
 - `dsWidgetCatalog` aporta iconos, botones, texto responsive, tipografía DS y grillas.
   Consulta el [catálogo](../example/lib/ds_widget_catalog.dart) y sus fichas de
   [botones de acción](../example/lib/ds_action_button_catalog.dart),
+  [baraja de widgets](../example/lib/ds_swipe_deck_catalog.dart),
   [selector](../example/lib/ds_dropdown_button_catalog.dart),
   [campo de selección](../example/lib/ds_select_input_catalog.dart),
   [grupo de radio](../example/lib/ds_radio_group_field_catalog.dart),
@@ -87,6 +89,61 @@ exacta entre los IDs `ds.widget.*` y esta tabla.
 <a id="ds.widget.interactive_builder"></a>
 Las superficies y los estados interactivos se consultan desde la familia
 **Widgets** del índice; los iconos y textos aparecen en sus respectivas familias.
+
+<a id="ds.widget.swipe_deck"></a>
+### Baraja de widgets
+
+Usa `DsSwipeDeckWidget(children: pages)` para recorrer una lista circular de
+widgets. La pantalla define el tamaño y el contenido. Reserva espacio encima
+para las vistas previas. `previewCount` acepta de 0 a 3 y por defecto muestra
+hasta tres. Solo la ficha frontal acepta interacción y foco. Sus botones
+conservan sus propios gestos. Mantén los datos persistentes fuera de la baraja
+porque las fichas alejadas se desmontan.
+
+```dart
+DsSwipeDeckWidget(
+  controller: deck,
+  onChanged: (int index) => updateCounter(index),
+  onAction: (DsSwipeDeckEvent event) {
+    if (event.action == DsSwipeDeckAction.swipeRight) {
+      markFavorite(event.previousIndex);
+    }
+  },
+  children: pages,
+)
+```
+
+Al completar la salida se invoca primero `onChanged` con el índice nuevo y luego
+`onAction` con `previousIndex`, `currentIndex` y `action`. Ambos callbacks son
+opcionales. Los índices comienzan en cero.
+
+| Acción | `DsSwipeDeckAction` | Destino |
+| --- | --- | --- |
+| Arrastre a la izquierda o `deck.swipeLeft()` | `swipeLeft` | Siguiente |
+| Arrastre a la derecha o `deck.swipeRight()` | `swipeRight` | Siguiente |
+| Toque, clic sobre la superficie libre o `deck.tap()` | `tap` | Siguiente |
+| `deck.next()` | `programmatic` | Siguiente |
+| `deck.animateTo(index)` | `programmatic` | Índice elegido, en una transición |
+
+Usa un `DsSwipeDeckController` por baraja. Un gesto cancelado, un índice
+inválido o ya activo y las órdenes recibidas durante una transición no emiten
+eventos. El token
+`animationDuration` escala los 395 ms de salida y los 180 ms de retorno.
+
+Por defecto, `loop: true` vuelve al inicio después de la última ficha y deja
+quieta una ficha única. La [baraja circular](../example/lib/swipe_deck_example.dart)
+combina un paginador con `DsPrimaryButtonWidget` y `DsIconButtonWidget`.
+
+Con `loop: false`, la baraja muestra únicamente las vistas previas que quedan
+por delante. Llegar a la última ficha permite interactuar con ella. Al retirarla,
+incluso si era la única, se emite `onAction` con `isCompleted: true` y ambos
+índices iguales al de esa ficha. Se omite `onChanged` porque no hay otro índice.
+A continuación se llama a `onCompleted` una sola vez y la baraja queda vacía.
+Una lista inicialmente vacía no dispara callbacks.
+
+La [encuesta de sabores](../example/lib/swipe_deck_survey_example.dart) registra
+las respuestas desde `onAction` y muestra el resumen desde `onCompleted`.
+Para repetir el recorrido, vuelve a montar la baraja o cambia su `key`.
 
 <a id="ds.widget.icon"></a>
 ### Iconos

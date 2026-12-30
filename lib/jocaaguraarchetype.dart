@@ -6,6 +6,7 @@ import 'dart:math';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/semantics.dart'
     show SemanticsRole, SemanticsService, SemanticsValidationResult;
 import 'package:flutter/services.dart';
@@ -164,6 +165,7 @@ part 'ui/widgets/forms/ds_number_input_widget.dart';
 part 'ui/widgets/forms/ds_password_input_widget.dart';
 part 'ui/widgets/forms/ds_text_input_widget.dart';
 part 'ui/widgets/ds_surface_appearance.dart';
+part 'ui/widgets/ds_swipe_deck_widget.dart';
 part 'ui/widgets/ds_text_widgets.dart';
 part 'ui/widgets/error_notification_host.dart';
 part 'ui/widgets/forms/custom_autocomplete_input_widget.dart';
