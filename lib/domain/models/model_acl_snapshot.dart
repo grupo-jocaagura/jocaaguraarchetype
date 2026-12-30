@@ -9,7 +9,7 @@ abstract final class ModelAclSnapshotKeys {
 /// Provides an immutable in-memory snapshot used for ACL evaluation.
 ///
 /// Stores:
-/// - A map of policies indexed by policyId ("<appName>.<feature>").
+/// - A map of policies indexed by policyId (`<appName>.<feature>`).
 /// - A map of the user's assigned roles indexed by the same policyId.
 /// - The last synchronization timestamp as an ISO-8601 string.
 ///
@@ -29,7 +29,7 @@ abstract final class ModelAclSnapshotKeys {
 /// ```
 ///
 /// Preconditions:
-/// - Keys should match the policyId convention "<appName>.<feature>".
+/// - Keys should match the policyId convention `<appName>.<feature>`.
 /// - [lastSyncAtIsoDate] should be ISO-8601 or empty when unknown.
 class ModelAclSnapshot {
   ModelAclSnapshot({
