@@ -22,6 +22,7 @@ import 'package:flutter/widgets.dart';
 | --- | --- | --- | --- |
 | `DsIconWidget` | Icono pasivo: `DsIconWidget(icon: Icons.info, semanticLabel: 'Información')` | [Fuente](../lib/ui/widgets/ds_icon_widget.dart) | `ds.widget.icon` |
 | `DsStarWidget` | Estrella pasiva con relleno parcial · `DsStarWidget(fill: 0.5)` | [Fuente](../lib/ui/widgets/ds_star_widget.dart) · [Ficha](#ds.widget.star) | `ds.widget.star` |
+| `DsGroupStarWidget` | Cumplimiento en una fila de estrellas · `DsGroupStarWidget(starCount: 5, completion: 0.9)` | [Fuente](../lib/ui/widgets/ds_group_star_widget.dart) · [Ficha](#ds.widget.group_star) | `ds.widget.group_star` |
 | `DsIconButtonWidget` | Acción por icono: `DsIconButtonWidget(icon: Icons.add, semanticLabel: 'Agregar ítem', onPressed: addItem)` | [Fuente](../lib/ui/widgets/ds_icon_button_widget.dart) | `ds.widget.icon_button` |
 | `DsPrimaryButtonWidget` | Acción principal · `DsPrimaryButtonWidget(label: 'Guardar', onPressed: save)` | [Fuente](../lib/ui/widgets/ds_action_button_widget.dart) · [Ficha](#ds.widget.primary_button) | `ds.widget.primary_button` |
 | `DsSecondaryButtonWidget` | Acción de menor énfasis · `DsSecondaryButtonWidget(label: 'Cancelar', onPressed: cancel)` | [Fuente](../lib/ui/widgets/ds_action_button_widget.dart) · [Ficha](#ds.widget.secondary_button) | `ds.widget.secondary_button` |
@@ -212,6 +213,92 @@ Para cambiar el valor, vuelve a construir el widget. La estrella no
 captura gestos ni emite eventos. Si la puntuación ya tiene una etiqueta de
 grupo, omite `semanticLabel` en cada estrella para evitar lecturas repetidas.
 Una etiqueta con texto expone una imagen informativa sin acciones.
+
+<a id="ds.widget.group_star"></a>
+### Grupo de estrellas
+
+`DsGroupStarWidget` reparte el cumplimiento entre las estrellas de una fila.
+Con cinco estrellas, `completion: 0.9` llena cuatro y la mitad de la quinta.
+Con `0.65` llena tres y un cuarto de la cuarta. El avance siempre empieza por
+la izquierda, incluso en interfaces de derecha a izquierda.
+
+```dart
+const DsGroupStarWidget(
+  starCount: 5,
+  completion: 0.9,
+  semanticLabel: 'Cumplimiento del 90 %',
+)
+```
+
+Solo son obligatorios `starCount` y `completion`. Los valores inferiores a 0
+dejan todas las estrellas vacías y los superiores a 1 las llenan, incluidos
+los infinitos respectivos. `NaN` se interpreta como 0. Al actualizar el valor,
+vuelve a construir el grupo. La fila deja pasar los gestos y no emite eventos.
+Una etiqueta no vacía identifica todo el grupo como una imagen. Omítela si
+otra parte de la interfaz ya anuncia el valor.
+
+**Tamaño y márgenes.** `size` es el marco de la fila completa. Si se omite,
+cada estrella mide `DsStarWidget.defaultSize` (18) y la separación mide
+`DsGroupStarWidget.defaultSpacing` (3). Los márgenes internos de referencia son
+`DsGroupStarWidget.defaultContentPadding` (`EdgeInsets.fromLTRB(10, 9, 12, 9)`).
+Así, cinco estrellas ocupan 124 × 36. El conjunto se escala uniformemente
+dentro del espacio disponible y se centra si sobra ancho o alto.
+
+```dart
+const DsGroupStarWidget(
+  starCount: 5,
+  completion: 0.9,
+  size: Size(228, 48),
+  contentPadding: EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+)
+```
+
+En este ejemplo, el marco natural de 114 × 24 se duplica. Cada estrella
+mide 36, la separación mide 6 y los márgenes pasan a 12 y 6 por lado.
+Usa `EdgeInsets.zero` para quitar los márgenes. Si el ancho o el alto efectivo
+es cero, se omite el dibujo. Un conteo no positivo o una dimensión o margen
+negativo o no finito produce `ArgumentError` al construir el grupo.
+
+El grupo hereda los colores del DS. Para personalizar toda la fila, usa
+`fillGradient`, `outlineColor`, `highlightColor` y `shadowColor` como en
+[`DsStarWidget`](#ds.widget.star). Cada estrella conserva su propio degradado.
+
+#### Animación opcional
+
+```dart
+const DsGroupStarWidget(
+  starCount: 5,
+  completion: 0.65,
+  animate: true,
+  semanticLabel: 'Cumplimiento del 65 %',
+)
+```
+
+Con `animate: true`, la fila aparece a media escala y se llena de izquierda
+a derecha. En este ejemplo, las tres primeras estrellas y la cuarta, que
+solo se llena un cuarto, alcanzan la misma escala máxima. La quinta sigue
+vacía. Las cinco dan una vuelta simultánea alrededor de sus centros y
+recuperan el tamaño normal. La fila conserva su espacio durante el giro.
+
+| Parámetro | Valor predeterminado | Efecto |
+| --- | --- | --- |
+| `animate` | `false` | Activa la secuencia al aparecer y al cambiar el cumplimiento. |
+| `initialScale` | `0.5` | Escala de entrada, mayor que 0 y hasta 1. |
+| `peakScale` | `1.2` | Escala máxima de las estrellas con relleno, como mínimo 1. |
+| `fillDuration` | 900 ms | Tiempo de llenado o vaciado. |
+| `celebrationDuration` | 450 ms | Tiempo de giro y retorno al tamaño normal. |
+
+Al aumentar el cumplimiento, la transición parte del estado visible. Al
+disminuir, la fila se vacía sin iniciar otro giro. Un valor inicial de cero
+muestra la fila vacía en reposo. Reconstruir con el mismo objetivo normalizado
+no reinicia la animación. Cambiar la cantidad de estrellas o la clave del grupo
+inicia una nueva secuencia. Usa duraciones no negativas y escalas finitas.
+`Duration.zero` omite la fase correspondiente. Si el sistema solicita movimiento
+reducido, se muestra el resultado final de inmediato.
+
+En **Icons → DsGroupStarWidget**, suelta el deslizador para cambiar el objetivo.
+Usa **Repetir** para volver a empezar y **Animar** para comparar con la versión
+estática. Los controles pertenecen a la galería. El grupo sigue siendo pasivo.
 
 <a id="ds.widget.icon_button"></a>
 ### Botones de icono

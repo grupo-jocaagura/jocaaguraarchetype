@@ -139,6 +139,7 @@ part 'ui/widgets/ds_dropdown_button_widget.dart';
 part 'ui/widgets/ds_gallerry_navigation_controls.dart';
 part 'ui/widgets/ds_gallery_index_page.dart';
 part 'ui/widgets/ds_gallery_page.dart';
+part 'ui/widgets/ds_group_star_widget.dart';
 part 'ui/widgets/ds_icon_button_widget.dart';
 part 'ui/widgets/ds_icon_widget.dart';
 part 'ui/widgets/ds_interactive_widget.dart';
