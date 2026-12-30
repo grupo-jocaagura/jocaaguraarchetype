@@ -112,6 +112,29 @@ final List<DsWidgetCatalogEntry> dsWidgetCatalog = <DsWidgetCatalogEntry>[
         "const DsIconWidget(icon: Icons.info, semanticLabel: 'Information')",
     preview: _iconPreview,
   ),
+  DsWidgetCatalogEntry(
+    anatomy: _anatomy(
+      'ds.widget.star',
+      'DsStarWidget',
+      'Passive star with a circular fill edge and a continuous outline.',
+      <String>[
+        'Fill progresses from left to right between 0 and 1.',
+        'Use DS colors unless the product needs a custom palette.',
+        'Provide a semanticLabel only when the star conveys information.',
+      ],
+      <String>[
+        'semantic.warningContainer',
+        'semantic.warning',
+        'colorScheme.primary',
+        'colorScheme.onPrimary',
+        'colorScheme.onSurface',
+        'colorScheme.shadow',
+      ],
+    ),
+    family: 'Icons',
+    snippet: "const DsStarWidget(fill: 0.5, semanticLabel: 'Media estrella')",
+    preview: _starPreview,
+  ),
   _iconButtonEntry,
   _actionButtonEntry(primary: true),
   _actionButtonEntry(primary: false),
@@ -197,6 +220,60 @@ final List<DsWidgetCatalogEntry> dsWidgetCatalog = <DsWidgetCatalogEntry>[
     ),
   ),
 ];
+
+Widget _starPreview(BuildContext context) {
+  final ModelDsExtendedTokens tokens = context.dsTokens;
+  return Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: <Widget>[
+      const Text('Paleta del DS'),
+      SizedBox(height: tokens.spacingSm),
+      Wrap(
+        spacing: tokens.spacingSm,
+        runSpacing: tokens.spacingSm,
+        children: <Widget>[
+          for (final double fill in <double>[0, 0.25, 0.5, 0.75, 1])
+            DsStarWidget(
+              fill: fill,
+              semanticLabel: '${(fill * 100).round()} %',
+            ),
+        ],
+      ),
+      SizedBox(height: tokens.spacingLg),
+      const Text('Paleta personalizada · Jugoso'),
+      SizedBox(height: tokens.spacingSm),
+      Wrap(
+        spacing: tokens.spacingSm,
+        runSpacing: tokens.spacingSm,
+        children: <Widget>[
+          for (final double fill in <double>[0, 0.25, 0.5, 0.75, 1])
+            DsStarWidget(
+              fill: fill,
+              size: 54,
+              semanticLabel: '${(fill * 100).round()} %',
+              outlineColor: const Color(0xFF043C98),
+              highlightColor: const Color(0xF2FFFCE0),
+              shadowColor: const Color(0x47051F57),
+              fillGradient: const RadialGradient(
+                center: Alignment(-0.32, -0.53),
+                radius: 0.61,
+                colors: <Color>[
+                  Color(0xFFFFF280),
+                  Color(0xFFFFCF09),
+                  Color(0xFFFFBF00),
+                  Color(0xFFFFA300),
+                  Color(0xFFF99000),
+                  Color(0xFFE97800),
+                ],
+                stops: <double>[0, 0.45, 0.665, 0.675, 0.9, 1],
+              ),
+            ),
+        ],
+      ),
+    ],
+  );
+}
 
 Widget _iconPreview(BuildContext context) {
   final ModelDsExtendedTokens tokens = context.dsTokens;
