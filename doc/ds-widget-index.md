@@ -1,5 +1,15 @@
 # Índice de widgets del Design System
 
+## Novedades de 5.5.0
+
+- Para recorrer fichas por gestos o desde un controlador, usa
+  [`DsSwipeDeckWidget`](#ds.widget.swipe_deck). Elige una baraja circular
+  para volver al inicio o una finita para completar una encuesta.
+- Para mostrar progreso sin interacción, usa [`DsStarWidget`](#ds.widget.star)
+  o [`DsGroupStarWidget`](#ds.widget.group_star). Con cinco estrellas,
+  `completion: 0.9` equivale a cuatro llenas y una a la mitad. La fila
+  escala los márgenes con las estrellas y solo se anima si activas `animate`.
+
 ## Imports
 
 Todos los widgets propios y los tres reexportados están disponibles con:
@@ -21,6 +31,8 @@ import 'package:flutter/widgets.dart';
 | Componente | Propósito y ejemplo mínimo | API | ID de galería |
 | --- | --- | --- | --- |
 | `DsIconWidget` | Icono pasivo: `DsIconWidget(icon: Icons.info, semanticLabel: 'Información')` | [Fuente](../lib/ui/widgets/ds_icon_widget.dart) | `ds.widget.icon` |
+| `DsStarWidget` | Estrella pasiva con relleno parcial · `DsStarWidget(fill: 0.5)` | [Fuente](../lib/ui/widgets/ds_star_widget.dart) · [Ficha](#ds.widget.star) | `ds.widget.star` |
+| `DsGroupStarWidget` | Cumplimiento en una fila de estrellas · `DsGroupStarWidget(starCount: 5, completion: 0.9)` | [Fuente](../lib/ui/widgets/ds_group_star_widget.dart) · [Ficha](#ds.widget.group_star) | `ds.widget.group_star` |
 | `DsIconButtonWidget` | Acción por icono: `DsIconButtonWidget(icon: Icons.add, semanticLabel: 'Agregar ítem', onPressed: addItem)` | [Fuente](../lib/ui/widgets/ds_icon_button_widget.dart) | `ds.widget.icon_button` |
 | `DsPrimaryButtonWidget` | Acción principal · `DsPrimaryButtonWidget(label: 'Guardar', onPressed: save)` | [Fuente](../lib/ui/widgets/ds_action_button_widget.dart) · [Ficha](#ds.widget.primary_button) | `ds.widget.primary_button` |
 | `DsSecondaryButtonWidget` | Acción de menor énfasis · `DsSecondaryButtonWidget(label: 'Cancelar', onPressed: cancel)` | [Fuente](../lib/ui/widgets/ds_action_button_widget.dart) · [Ficha](#ds.widget.secondary_button) | `ds.widget.secondary_button` |
@@ -45,6 +57,7 @@ import 'package:flutter/widgets.dart';
 | `MySnackBarWidget` | Aviso temporal controlado por un flujo de mensajes | [Fuente](../lib/ui/widgets/my_snack_bar_widget.dart) · [Ficha](#ds.widget.snack_bar) | `ds.widget.snack_bar` |
 | `DsLayeredSurfaceWidget` | Superficie: `DsLayeredSurfaceWidget(gradientColors: [Colors.blue, Colors.purple], child: Text('Contenido'))` | [Fuente](../lib/ui/widgets/ds_layered_surface_widget.dart) | `ds.widget.layered_surface` |
 | `DsInteractiveBuilder` | Variantes: `DsInteractiveBuilder(state: state, enabledBuilder: (context, state) => Text('Activo'))` | [Fuente](../lib/ui/widgets/ds_interactive_widget.dart) | `ds.widget.interactive_builder` |
+| `DsSwipeDeckWidget` | Baraja circular o finita con avance por gesto, toque o controlador | [Fuente](../lib/ui/widgets/ds_swipe_deck_widget.dart) · [Ficha](#ds.widget.swipe_deck) | `ds.widget.swipe_deck` |
 | `TextResponsiveWidget` | Ajuste de texto: `TextResponsiveWidget(child: Text('Título', maxLines: 1))` | [API](https://pub.dev/documentation/text_responsive/1.3.0/text_responsive/TextResponsiveWidget-class.html) | `ds.widget.text_responsive` |
 | `ParagraphTextWidget` | Párrafo: `ParagraphTextWidget('Contenido', maxLines: 3)` | [API](https://pub.dev/documentation/text_responsive/1.3.0/text_responsive/ParagraphTextWidget-class.html) | `ds.widget.paragraph_text` |
 | `InlineTextWidget` | Etiqueta: `InlineTextWidget('Etiqueta')` | [API](https://pub.dev/documentation/text_responsive/1.3.0/text_responsive/InlineTextWidget-class.html) | `ds.widget.inline_text` |
@@ -59,6 +72,7 @@ La app compone el catálogo navegable con estas fuentes, sin duplicar componente
 - `dsWidgetCatalog` aporta iconos, botones, texto responsive, tipografía DS y grillas.
   Consulta el [catálogo](../example/lib/ds_widget_catalog.dart) y sus fichas de
   [botones de acción](../example/lib/ds_action_button_catalog.dart),
+  [baraja de widgets](../example/lib/ds_swipe_deck_catalog.dart),
   [selector](../example/lib/ds_dropdown_button_catalog.dart),
   [campo de selección](../example/lib/ds_select_input_catalog.dart),
   [grupo de radio](../example/lib/ds_radio_group_field_catalog.dart),
@@ -88,6 +102,61 @@ exacta entre los IDs `ds.widget.*` y esta tabla.
 Las superficies y los estados interactivos se consultan desde la familia
 **Widgets** del índice; los iconos y textos aparecen en sus respectivas familias.
 
+<a id="ds.widget.swipe_deck"></a>
+### Baraja de widgets
+
+Usa `DsSwipeDeckWidget(children: pages)` para recorrer una lista circular de
+widgets. La pantalla define el tamaño y el contenido. Reserva espacio encima
+para las vistas previas. `previewCount` acepta de 0 a 3 y por defecto muestra
+hasta tres. Solo la ficha frontal acepta interacción y foco. Sus botones
+conservan sus propios gestos. Mantén los datos persistentes fuera de la baraja
+porque las fichas alejadas se desmontan.
+
+```dart
+DsSwipeDeckWidget(
+  controller: deck,
+  onChanged: (int index) => updateCounter(index),
+  onAction: (DsSwipeDeckEvent event) {
+    if (event.action == DsSwipeDeckAction.swipeRight) {
+      markFavorite(event.previousIndex);
+    }
+  },
+  children: pages,
+)
+```
+
+Al completar la salida se invoca primero `onChanged` con el índice nuevo y luego
+`onAction` con `previousIndex`, `currentIndex` y `action`. Ambos callbacks son
+opcionales. Los índices comienzan en cero.
+
+| Acción | `DsSwipeDeckAction` | Destino |
+| --- | --- | --- |
+| Arrastre a la izquierda o `deck.swipeLeft()` | `swipeLeft` | Siguiente |
+| Arrastre a la derecha o `deck.swipeRight()` | `swipeRight` | Siguiente |
+| Toque, clic sobre la superficie libre o `deck.tap()` | `tap` | Siguiente |
+| `deck.next()` | `programmatic` | Siguiente |
+| `deck.animateTo(index)` | `programmatic` | Índice elegido, en una transición |
+
+Usa un `DsSwipeDeckController` por baraja. Un gesto cancelado, un índice
+inválido o ya activo y las órdenes recibidas durante una transición no emiten
+eventos. El token
+`animationDuration` escala los 395 ms de salida y los 180 ms de retorno.
+
+Por defecto, `loop: true` vuelve al inicio después de la última ficha y deja
+quieta una ficha única. La [baraja circular](../example/lib/swipe_deck_example.dart)
+combina un paginador con `DsPrimaryButtonWidget` y `DsIconButtonWidget`.
+
+Con `loop: false`, la baraja muestra únicamente las vistas previas que quedan
+por delante. Llegar a la última ficha permite interactuar con ella. Al retirarla,
+incluso si era la única, se emite `onAction` con `isCompleted: true` y ambos
+índices iguales al de esa ficha. Se omite `onChanged` porque no hay otro índice.
+A continuación se llama a `onCompleted` una sola vez y la baraja queda vacía.
+Una lista inicialmente vacía no dispara callbacks.
+
+La [encuesta de sabores](../example/lib/swipe_deck_survey_example.dart) registra
+las respuestas desde `onAction` y muestra el resumen desde `onCompleted`.
+Para repetir el recorrido, vuelve a montar la baraja o cambia su `key`.
+
 <a id="ds.widget.icon"></a>
 ### Iconos
 
@@ -100,6 +169,146 @@ El color final es `colorScheme.onSurface`. Un `IconTheme` completo, como el de
 Un tamaño explícito no positivo o no finito produce `ArgumentError` en `build`.
 Una etiqueta recortada no vacía expone un único nodo informativo de imagen.
 Sin etiqueta es decorativo. No maneja acciones ni estados interactivos.
+
+<a id="ds.widget.star"></a>
+### Estrella con relleno parcial
+
+`DsStarWidget` muestra una sola estrella. El valor `fill` controla el avance
+horizontal del borde circular de izquierda a derecha. Con `0` queda el contorno
+con el interior transparente, con `0.5` la curva pasa por el centro y con `1`
+se ve todo el relleno. El avance mide distancia horizontal, no área pintada.
+El recorte afecta al degradado y al reflejo. El contorno y la sombra se mantienen.
+
+```dart
+const DsStarWidget(fill: 0.5, semanticLabel: 'Media estrella')
+```
+
+Usa de preferencia los colores del DS. El degradado radial toma
+`warningContainer` y `warning` de `DsSemanticColorsExtension`. Sin la extensión,
+usa `tertiaryContainer` y `tertiary` del tema. El contorno usa `primary`, el
+reflejo `onPrimary` y la sombra `shadow` al 28 %. En modo oscuro, el reflejo usa
+`onSurface` y el degradado invierte el orden. Para adaptar la paleta, define
+solo los campos necesarios entre `fillGradient`, `outlineColor`, `highlightColor`
+y `shadowColor`. La [galería](../example/lib/ds_widget_catalog.dart) compara
+ambas variantes en cinco niveles de relleno.
+
+Puedes ajustar cada valor en el constructor o reutilizar las constantes de
+`DsStarWidget` al crear una variante de la estrella.
+
+| Parámetro | Constante pública | Valor predeterminado |
+| --- | --- | --- |
+| `size` | `defaultSize` | 18 píxeles lógicos |
+| `gradientCenter` | `defaultGradientCenter` | `Alignment(-0.32, -0.53)` |
+| `gradientRadius` | `defaultGradientRadius` | 0.61 del lado |
+| `shadowAlpha` | `defaultShadowAlpha` | 0.28 |
+
+```dart
+const DsStarWidget(
+  fill: 0.75,
+  size: DsStarWidget.defaultSize * 2,
+  gradientCenter: Alignment.center,
+  gradientRadius: 0.8,
+  shadowAlpha: 0.15,
+)
+```
+
+Un `fillGradient` explícito sustituye el degradado radial del tema, incluido su
+centro y radio. Si defines `shadowColor`, se conserva su propia opacidad.
+Todos los valores numéricos deben ser finitos, incluidas las coordenadas del
+centro. El tamaño y el radio deben ser positivos. Tanto `fill` como `shadowAlpha`
+admiten valores de 0 a 1 inclusive. Un valor inválido produce `ArgumentError`
+en `build`.
+
+Para cambiar el valor, vuelve a construir el widget. La estrella no
+captura gestos ni emite eventos. Si la puntuación ya tiene una etiqueta de
+grupo, omite `semanticLabel` en cada estrella para evitar lecturas repetidas.
+Una etiqueta con texto expone una imagen informativa sin acciones.
+
+<a id="ds.widget.group_star"></a>
+### Grupo de estrellas
+
+`DsGroupStarWidget` reparte el cumplimiento entre las estrellas de una fila.
+Con cinco estrellas, `completion: 0.9` llena cuatro y la mitad de la quinta.
+Con `0.65` llena tres y un cuarto de la cuarta. El avance siempre empieza por
+la izquierda, incluso en interfaces de derecha a izquierda.
+
+```dart
+const DsGroupStarWidget(
+  starCount: 5,
+  completion: 0.9,
+  semanticLabel: 'Cumplimiento del 90 %',
+)
+```
+
+Solo son obligatorios `starCount` y `completion`. Los valores inferiores a 0
+dejan todas las estrellas vacías y los superiores a 1 las llenan, incluidos
+los infinitos respectivos. `NaN` se interpreta como 0. Al actualizar el valor,
+vuelve a construir el grupo. La fila deja pasar los gestos y no emite eventos.
+Una etiqueta no vacía identifica todo el grupo como una imagen. Omítela si
+otra parte de la interfaz ya anuncia el valor.
+
+**Tamaño y márgenes.** `size` es el marco de la fila completa. Si se omite,
+cada estrella mide `DsStarWidget.defaultSize` (18) y la separación mide
+`DsGroupStarWidget.defaultSpacing` (3). Los márgenes internos de referencia son
+`DsGroupStarWidget.defaultContentPadding` (`EdgeInsets.fromLTRB(10, 9, 12, 9)`).
+Así, cinco estrellas ocupan 124 × 36. El conjunto se escala uniformemente
+dentro del espacio disponible y se centra si sobra ancho o alto.
+
+```dart
+const DsGroupStarWidget(
+  starCount: 5,
+  completion: 0.9,
+  size: Size(228, 48),
+  contentPadding: EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+)
+```
+
+En este ejemplo, el marco natural de 114 × 24 se duplica. Cada estrella
+mide 36, la separación mide 6 y los márgenes pasan a 12 y 6 por lado.
+Usa `EdgeInsets.zero` para quitar los márgenes. Si el ancho o el alto efectivo
+es cero, se omite el dibujo. Un conteo no positivo o una dimensión o margen
+negativo o no finito produce `ArgumentError` al construir el grupo.
+
+El grupo hereda los colores del DS. Para personalizar toda la fila, usa
+`fillGradient`, `outlineColor`, `highlightColor` y `shadowColor` como en
+[`DsStarWidget`](#ds.widget.star). Cada estrella conserva su propio degradado.
+
+#### Animación opcional
+
+```dart
+const DsGroupStarWidget(
+  starCount: 5,
+  completion: 0.65,
+  animate: true,
+  semanticLabel: 'Cumplimiento del 65 %',
+)
+```
+
+Con `animate: true`, la fila aparece a media escala y se llena de izquierda
+a derecha. En este ejemplo, las tres primeras estrellas y la cuarta, que
+solo se llena un cuarto, alcanzan la misma escala máxima. La quinta sigue
+vacía. Las cinco dan una vuelta simultánea alrededor de sus centros y
+recuperan el tamaño normal. La fila conserva su espacio durante el giro.
+
+| Parámetro | Valor predeterminado | Efecto |
+| --- | --- | --- |
+| `animate` | `false` | Activa la secuencia al aparecer y al cambiar el cumplimiento. |
+| `initialScale` | `0.5` | Escala de entrada, mayor que 0 y hasta 1. |
+| `peakScale` | `1.2` | Escala máxima de las estrellas con relleno, como mínimo 1. |
+| `fillDuration` | 900 ms | Tiempo de llenado o vaciado. |
+| `celebrationDuration` | 450 ms | Tiempo de giro y retorno al tamaño normal. |
+
+Al aumentar el cumplimiento, la transición parte del estado visible. Al
+disminuir, la fila se vacía sin iniciar otro giro. Un valor inicial de cero
+muestra la fila vacía en reposo. Reconstruir con el mismo objetivo normalizado
+no reinicia la animación. Cambiar la cantidad de estrellas o la clave del grupo
+inicia una nueva secuencia. Usa duraciones no negativas y escalas finitas.
+`Duration.zero` omite la fase correspondiente. Si el sistema solicita movimiento
+reducido, se muestra el resultado final de inmediato.
+
+En **Icons → DsGroupStarWidget**, suelta el deslizador para cambiar el objetivo.
+Usa **Repetir** para volver a empezar y **Animar** para comparar con la versión
+estática. Los controles pertenecen a la galería. El grupo sigue siendo pasivo.
 
 <a id="ds.widget.icon_button"></a>
 ### Botones de icono

@@ -7,6 +7,46 @@ import 'package:jocaaguraarchetype/jocaaguraarchetype.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  testWidgets('star gallery replays, changes the target and disables motion', (
+    WidgetTester tester,
+  ) async {
+    final DsWidgetCatalogEntry entry = dsWidgetCatalog.singleWhere(
+      (DsWidgetCatalogEntry item) => item.anatomy.id == 'ds.widget.group_star',
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: defaultModelDesignSystem().toThemeData(
+          brightness: Brightness.light,
+        ),
+        home: Scaffold(body: Builder(builder: entry.preview)),
+      ),
+    );
+    final Finder demo = find.byType(DsGroupStarWidget).first;
+    final Finder stars = find.descendant(
+      of: demo,
+      matching: find.byType(DsStarWidget),
+    );
+    List<double> fills() => tester
+        .widgetList<DsStarWidget>(stars)
+        .map((DsStarWidget star) => star.fill)
+        .toList();
+    await tester.pumpAndSettle();
+    expect(fills(), <double>[1, 1, 1, 1, 0.5]);
+    await tester.tap(find.text('Repetir'));
+    await tester.pump();
+    expect(fills(), everyElement(0));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(Slider));
+    await tester.pumpAndSettle();
+    expect(fills(), <double>[1, 1, 0.5, 0, 0]);
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    expect(tester.widget<DsGroupStarWidget>(demo).animate, isFalse);
+    await tester.tap(find.text('Repetir'));
+    await tester.pump();
+    expect(fills(), <double>[1, 1, 0.5, 0, 0]);
+  });
+
   testWidgets(
     'assembled gallery matches every documented component exactly once',
     (WidgetTester tester) async {

@@ -18,6 +18,7 @@ part 'ds_number_input_catalog.dart';
 part 'ds_password_input_catalog.dart';
 part 'ds_radio_group_field_catalog.dart';
 part 'ds_select_input_catalog.dart';
+part 'ds_swipe_deck_catalog.dart';
 part 'ds_switch_field_catalog.dart';
 part 'ds_text_input_catalog.dart';
 part 'ds_time_input_catalog.dart';
@@ -112,6 +113,50 @@ final List<DsWidgetCatalogEntry> dsWidgetCatalog = <DsWidgetCatalogEntry>[
         "const DsIconWidget(icon: Icons.info, semanticLabel: 'Information')",
     preview: _iconPreview,
   ),
+  DsWidgetCatalogEntry(
+    anatomy: _anatomy(
+      'ds.widget.star',
+      'DsStarWidget',
+      'Passive star with a circular fill edge and a continuous outline.',
+      <String>[
+        'Fill progresses from left to right between 0 and 1.',
+        'Use DS colors unless the product needs a custom palette.',
+        'Provide a semanticLabel only when the star conveys information.',
+      ],
+      <String>[
+        'semantic.warningContainer',
+        'semantic.warning',
+        'colorScheme.primary',
+        'colorScheme.onPrimary',
+        'colorScheme.onSurface',
+        'colorScheme.shadow',
+      ],
+    ),
+    family: 'Icons',
+    snippet: "const DsStarWidget(fill: 0.5, semanticLabel: 'Media estrella')",
+    preview: _starPreview,
+  ),
+  DsWidgetCatalogEntry(
+    anatomy: _anatomy(
+      'ds.widget.group_star',
+      'DsGroupStarWidget',
+      'A single row of stars showing progress towards a goal.',
+      <String>[
+        'Completion fills stars from left to right, with one partial star at most.',
+        'The frame scales the stars, spacing and content padding together.',
+        'Opt into motion with animate. Decreases drain without a turn.',
+        'Use a single accessible label for the entire row.',
+      ],
+      <String>[
+        'DsStarWidget.defaultSize',
+        'DsGroupStarWidget.defaultSpacing',
+        'DsGroupStarWidget.defaultContentPadding',
+      ],
+    ),
+    family: 'Icons',
+    snippet: 'const DsGroupStarWidget(\n  starCount: 5, completion: 0.9, animate: true,\n)',
+    preview: _groupStarPreview,
+  ),
   _iconButtonEntry,
   _actionButtonEntry(primary: true),
   _actionButtonEntry(primary: false),
@@ -132,6 +177,7 @@ final List<DsWidgetCatalogEntry> dsWidgetCatalog = <DsWidgetCatalogEntry>[
   _formStepperEntry,
   _formActionsEntry,
   ..._feedbackEntries,
+  _swipeDeckEntry,
   DsWidgetCatalogEntry(
     anatomy: _anatomy(
       'ds.widget.text_responsive',
@@ -197,6 +243,172 @@ final List<DsWidgetCatalogEntry> dsWidgetCatalog = <DsWidgetCatalogEntry>[
     ),
   ),
 ];
+
+const Color _jugosoOutline = Color(0xFF043C98);
+const Color _jugosoHighlight = Color(0xF2FFFCE0);
+const Color _jugosoShadow = Color(0x47051F57);
+const RadialGradient _jugosoFill = RadialGradient(
+  center: DsStarWidget.defaultGradientCenter,
+  radius: DsStarWidget.defaultGradientRadius,
+  colors: <Color>[
+    Color(0xFFFFF280),
+    Color(0xFFFFCF09),
+    Color(0xFFFFBF00),
+    Color(0xFFFFA300),
+    Color(0xFFF99000),
+    Color(0xFFE97800),
+  ],
+  stops: <double>[0, 0.45, 0.665, 0.675, 0.9, 1],
+);
+
+Widget _groupStarPreview(BuildContext context) {
+  return Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: <Widget>[
+      const _GroupStarDemo(),
+      SizedBox(height: context.dsTokens.spacingLg),
+      const Text('Referencia estática · Jugoso'),
+      for (final double fraction in <double>[1, 0.9])
+        DsGroupStarWidget(
+          starCount: 5,
+          completion: fraction,
+          size: const Size(248, 72),
+          fillGradient: _jugosoFill,
+          outlineColor: _jugosoOutline,
+          highlightColor: _jugosoHighlight,
+          shadowColor: _jugosoShadow,
+          semanticLabel: 'Cumplimiento del ${(fraction * 100).round()} %',
+        ),
+      SizedBox(height: context.dsTokens.spacingSm),
+      const Text('Paleta del DS · 3 estrellas sin márgenes'),
+      SizedBox(height: context.dsTokens.spacingSm),
+      const DsGroupStarWidget(
+        starCount: 3,
+        completion: 0.5,
+        size: Size(120, 36),
+        contentPadding: EdgeInsets.zero,
+        semanticLabel: 'Cumplimiento del 50 %',
+      ),
+    ],
+  );
+}
+
+class _GroupStarDemo extends StatefulWidget {
+  const _GroupStarDemo();
+
+  @override
+  State<_GroupStarDemo> createState() => _GroupStarDemoState();
+}
+
+class _GroupStarDemoState extends State<_GroupStarDemo> {
+  double _target = 0.9;
+  double? _drag;
+  bool _animate = true;
+  int _replay = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool reduced = MediaQuery.disableAnimationsOf(context);
+    return Material(
+      type: MaterialType.transparency,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Text(
+            'Cumplimiento · ${((_drag ?? _target) * 100).round()} %',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          DsGroupStarWidget(
+            key: ValueKey<int>(_replay),
+            starCount: 5,
+            completion: _target,
+            animate: _animate,
+            size: const Size(310, 90),
+            fillGradient: _jugosoFill,
+            outlineColor: _jugosoOutline,
+            highlightColor: _jugosoHighlight,
+            shadowColor: _jugosoShadow,
+            semanticLabel: 'Cumplimiento del ${(_target * 100).round()} %',
+          ),
+          Slider(
+            value: _drag ?? _target,
+            divisions: 100,
+            onChanged: (double value) => setState(() => _drag = value),
+            onChangeEnd: (double value) => setState(() {
+              _target = value;
+              _drag = null;
+            }),
+          ),
+          if (reduced)
+            const Text('Movimiento reducido activado en el sistema.')
+          else
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: context.dsTokens.spacingSm,
+              children: <Widget>[
+                Switch(
+                  value: _animate,
+                  onChanged: (bool value) => setState(() => _animate = value),
+                ),
+                const Text('Animar'),
+                TextButton.icon(
+                  icon: const Icon(Icons.replay),
+                  label: const Text('Repetir'),
+                  onPressed: _animate && _target > 0
+                      ? () => setState(() => _replay++)
+                      : null,
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+Widget _starPreview(BuildContext context) {
+  final ModelDsExtendedTokens tokens = context.dsTokens;
+  return Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: <Widget>[
+      const Text('Paleta del DS'),
+      SizedBox(height: tokens.spacingSm),
+      Wrap(
+        spacing: tokens.spacingSm,
+        runSpacing: tokens.spacingSm,
+        children: <Widget>[
+          for (final double fill in <double>[0, 0.25, 0.5, 0.75, 1])
+            DsStarWidget(
+              fill: fill,
+              semanticLabel: '${(fill * 100).round()} %',
+            ),
+        ],
+      ),
+      SizedBox(height: tokens.spacingLg),
+      const Text('Paleta personalizada · Jugoso'),
+      SizedBox(height: tokens.spacingSm),
+      Wrap(
+        spacing: tokens.spacingSm,
+        runSpacing: tokens.spacingSm,
+        children: <Widget>[
+          for (final double fill in <double>[0, 0.25, 0.5, 0.75, 1])
+            DsStarWidget(
+              fill: fill,
+              size: DsStarWidget.defaultSize * 3,
+              semanticLabel: '${(fill * 100).round()} %',
+              outlineColor: _jugosoOutline,
+              highlightColor: _jugosoHighlight,
+              shadowColor: _jugosoShadow,
+              fillGradient: _jugosoFill,
+            ),
+        ],
+      ),
+    ],
+  );
+}
 
 Widget _iconPreview(BuildContext context) {
   final ModelDsExtendedTokens tokens = context.dsTokens;

@@ -3,10 +3,18 @@
 Consulta el [índice rápido de widgets DS](doc/ds-widget-index.md) para descubrir
 componentes públicos, texto responsive y la galería ejecutable.
 
+Para recorrer una lista de widgets mediante arrastre, toque o clic externo,
+consulta la [baraja circular](example/README.md#baraja-de-widgets) o la
+[encuesta con navegación finita](example/README.md#encuesta-de-sabores).
+
 Arquetipo base para aplicaciones Flutter con enfoque de Clean Architecture, BLoCs transversales, navegación, theming y utilidades reutilizables sobre `jocaagura_domain`.
 
 ## Estado actual
 
+- **5.5.0** reúne la navegación por fichas con `DsSwipeDeckWidget` y dos
+  indicadores de progreso. Usa [`DsStarWidget`](doc/ds-widget-index.md#ds.widget.star)
+  para una estrella o [`DsGroupStarWidget`](doc/ds-widget-index.md#ds.widget.group_star)
+  para distribuir el avance en una fila con animación opcional.
 - Migración a **5.0.0** con `material_ui` y `cupertino_ui` independientes del SDK de Flutter.
 - Requiere **Flutter >=3.50.0** y **Dart >=3.14.0 <4.0.0**.
 - Dependencia oficial `jocaagura_domain: ^2.0.0` desde pub.dev, con
@@ -69,14 +77,13 @@ Este cambio requiere una versión major aunque los nombres de clase se conserven
 
 ## Instalación
 
-Para probar esta rama antes de la publicación de 5.0.0, usa en tu `pubspec.yaml`:
+Para probar **5.5.0** desde este repositorio, usa la dependencia local de
+[`example/pubspec.yaml`](example/pubspec.yaml). Una vez publicada la versión
+en pub.dev, puedes declararla en el `pubspec.yaml` de tu aplicación.
 
 ```yaml
 dependencies:
-  jocaaguraarchetype:
-    git:
-      url: https://github.com/grupo-jocaagura/jocaaguraarchetype.git
-      ref: feature/135-feat-migrate-archetype-to-material-ui-and-domaincore-for-500
+  jocaaguraarchetype: ^5.5.0
   material_ui: ^1.11.0
   # Agrega cupertino_ui: ^1.1.6 si lo importas directamente.
 ```

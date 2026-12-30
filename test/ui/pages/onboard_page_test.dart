@@ -17,8 +17,6 @@ class _FakeOnboardingBloc extends BlocOnboarding {
 
   OnboardingStep? _current;
 
-  /// 👇 Si prefieres tiparlo exactamente como el real:
-  /// change: return type -> Stream<OnboardingState>
   @override
   Stream<OnboardingState> get stateStream => _ctrl.stream;
 

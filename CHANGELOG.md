@@ -1,10 +1,63 @@
 # Changelog
-<!-- master-sync: 4781db1957f4743990bf7819936733f3c8229734 -->
+<!-- master-sync: a865d83e5ee6eb94efac7303b5fc4b08bed58d4c -->
 
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [5.5.0] - 2026-12-30
+
+### Added
+
+- Navigate circular or finite stacks with `DsSwipeDeckWidget` using gestures
+  or `DsSwipeDeckController`. Use `DsSwipeDeckEvent` to track each action.
+  The examples cover pagination and a survey that ends after the last card.
+- Display fractional progress with `DsStarWidget`. A circular clip fills the
+  star from left to right while preserving its outline. Customize the size,
+  gradient, colors and shadow or use the design system defaults.
+- Distribute progress across a row of stars with `DsGroupStarWidget`. Padding
+  and spacing scale with the stars. The row is static by default. Set
+  `animate: true` to animate the fill and synchronized spin, or replay the
+  sequence in the gallery. The widget respects reduced motion settings.
+
+### Fixed
+
+- Render the `<appName>.<feature>` policy ID pattern as literal code in
+  `ModelAclSnapshot` documentation so Dartdoc preserves both placeholders.
+
+## [5.4.3] - 2026-12-30
+
+### Added
+
+- Show progress in a passive row of stars with `DsGroupStarWidget` (#213).
+  The row distributes fractional completion from left to right and scales
+  the stars, spacing and configurable padding together.
+- Set `animate: true` to grow each star as it fills, including the last partial
+  star. All stars then spin together around their own centers. Decreases drain
+  without a new spin. The group honors reduced motion and stays static by default.
+- Adjust progress, toggle animation and replay the sequence in the DS gallery.
+
+## [5.4.2] - 2026-12-29
+
+### Added
+
+- Add `DsStarWidget` with a circular left-to-right fill mask, a continuous
+  outline and optional image semantics (#210).
+- Customize the size, radial gradient, colors and shadow opacity. Compare
+  five fill levels in the DS gallery with theme colors and the Jugoso palette.
+
+## [5.4.1] - 2026-12-29
+
+### Added
+
+- Browse arbitrary widgets in a circular or finite stack with
+  `DsSwipeDeckWidget` (#209). Swipe in either direction, tap the front
+  widget or use `DsSwipeDeckController` to advance or select a specific item.
+- Use `DsSwipeDeckEvent` to distinguish gestures and programmatic navigation.
+  Finite decks deliver the last action before calling `onCompleted` once.
+- Explore the component in the DS gallery and in two runnable examples
+  covering interactive pagination and a ten-question survey with DS buttons.
 
 ## [5.4.0] - 2026-12-08
 
