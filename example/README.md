@@ -1,5 +1,66 @@
 # jocaagura archetype
 
+## Baraja de widgets
+
+Desde `example/` ejecuta `flutter run -d chrome -t lib/swipe_deck_example.dart`.
+En el [ejemplo](lib/swipe_deck_example.dart), toca el corazón para marcar un
+favorito sin avanzar. Toca el fondo, arrastra a cualquier lado o pulsa
+**Siguiente** para ver la próxima ficha. La última vuelve a la primera.
+Pulsa un punto para ir directamente a esa ficha con `deck.animateTo(index)`.
+El texto inferior identifica el origen del último cambio.
+
+```dart
+// Conserva el controlador en el State de la pantalla.
+final DsSwipeDeckController deck = DsSwipeDeckController();
+
+Widget viewer(List<Widget> pages, ValueChanged<int> onChanged) {
+  return Column(
+    mainAxisSize: MainAxisSize.min,
+    children: <Widget>[
+      AspectRatio(
+        aspectRatio: 336 / 396,
+        child: DsSwipeDeckWidget(
+          controller: deck,
+          onChanged: onChanged,
+          children: pages,
+        ),
+      ),
+      DsPrimaryButtonWidget(label: 'Siguiente', onPressed: deck.next),
+    ],
+  );
+}
+```
+
+La pantalla decide las dimensiones, el contenido de cada ficha y cómo usar
+el índice que entrega `onChanged` al terminar la animación. El índice comienza
+en cero. Un arrastre de un cuarto del ancho o un gesto rápido en la misma
+dirección completa la salida. Al soltar antes, la ficha regresa a su sitio.
+
+Si necesitas distinguir las acciones, usa `onAction`. El [contrato de la
+baraja](../doc/ds-widget-index.md#ds.widget.swipe_deck) explica qué evento
+recibe la pantalla por cada gesto.
+
+Deja espacio encima para las tres vistas previas o usa `previewCount: 0`
+si las fichas son transparentes. Guarda los datos persistentes en la pantalla
+o en tu BLoC, ya que los widgets fuera de la pila visible se desmontan.
+
+## Encuesta de sabores
+
+Desde `example/` ejecuta `flutter run -d chrome -t lib/swipe_deck_survey_example.dart`.
+La [encuesta](lib/swipe_deck_survey_example.dart) usa `DsSwipeDeckWidget` con
+`loop: false`. Sus diez preguntas admiten los mismos gestos y botones DS.
+
+| Respuesta | Gesto | Método del controlador |
+| --- | --- | --- |
+| No | Arrastrar a la izquierda | `swipeLeft()` |
+| No sé | Tocar la ficha | `tap()` |
+| Sí | Arrastrar a la derecha | `swipeRight()` |
+
+La pantalla guarda cada respuesta en memoria desde `onAction`, usando
+`event.previousIndex` para identificar la pregunta. Al salir la última ficha,
+`onCompleted` muestra las cantidades y los porcentajes. **Repetir encuesta**
+limpia las respuestas y vuelve a montar la baraja.
+
 ## Notificaciones transversales 5.4.0
 
 Este es el consumidor oficial de referencia del [issue #205](https://github.com/grupo-jocaagura/jocaaguraarchetype/issues/205).
